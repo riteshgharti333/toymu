@@ -6,6 +6,9 @@ import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { ActionButton } from "../ui/Buttons";
 import WordReveal from "../ui/WordReveal";
+import { Container } from "../ui/Container";
+import { Section } from "../ui/Section";
+import { fadeUp, EASE } from "@/lib/motion";
 
 const PARAGRAPHS = [
   "Toymu Foundation works alongside families in underserved regions — with people, not for them. What began as one classroom grew into a shared practice: listen first, build together, hand over when the community can stand on its own.",
@@ -35,12 +38,6 @@ const PHOTOS = [
   },
 ];
 
-const fadeUp = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true },
-};
-
 export default function About() {
   const headingRef = useRef<HTMLDivElement>(null);
   const headingInView = useInView(headingRef, { once: true, amount: 0.3 });
@@ -48,11 +45,11 @@ export default function About() {
   const gridInView = useInView(gridRef, { once: true, amount: 0.25 });
 
   return (
-    <section
-      aria-labelledby="about-heading"
-      className="relative isolate overflow-hidden bg-mist py-16 sm:py-24 lg:py-28"
+    <Section
+      id="about"
+      labelledBy="about-heading"
+      className="bg-mist py-16 sm:py-24 lg:py-28"
     >
-      {/* About shape — tree with roots */}
       <svg
         aria-hidden
         viewBox="0 0 600 600"
@@ -115,8 +112,8 @@ export default function About() {
           />
         </g>
       </svg>
-      <div className="mx-auto grid w-full max-w-[1232px] gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-16">
-        {/* ─── Image grid with unfold entrance ─────────────── */}
+
+      <Container className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
         <div className="mx-auto w-full max-w-[480px] lg:max-w-none">
           <div
             ref={gridRef}
@@ -137,7 +134,7 @@ export default function About() {
                 }
                 transition={{
                   duration: 0.9,
-                  ease: [0.22, 1, 0.36, 1],
+                  ease: EASE,
                   delay: 0.1 + i * 0.12,
                 }}
                 className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-night even:translate-y-6 sm:even:translate-y-10"
@@ -154,7 +151,6 @@ export default function About() {
           </div>
         </div>
 
-        {/* ─── Copy ───────────────────────────────────────── */}
         <div className="min-w-0">
           <motion.p
             {...fadeUp}
@@ -217,7 +213,7 @@ export default function About() {
             </Link>
           </motion.div>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

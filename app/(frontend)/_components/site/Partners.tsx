@@ -4,6 +4,9 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { ActionButton } from "../ui/Buttons";
 import WordReveal from "../ui/WordReveal";
+import { Container } from "../ui/Container";
+import { Section } from "../ui/Section";
+import { fadeUp, EASE } from "@/lib/motion";
 
 const PARTNERS = [
   "Asian Development Bank",
@@ -22,11 +25,7 @@ const PARTNERS = [
   "German Embassy",
 ];
 
-const fadeUp = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true },
-};
+const EASE_CLASS = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
 export default function Partners() {
   const headingRef = useRef<HTMLDivElement>(null);
@@ -37,11 +36,7 @@ export default function Partners() {
 
   return (
     <>
-      <section
-        id="partners"
-        aria-labelledby="partners-heading"
-        className="relative isolate overflow-hidden py-20 sm:py-28 lg:py-36"
-      >
+      <Section id="partners" labelledBy="partners-heading">
         <svg
           aria-hidden
           viewBox="0 0 600 600"
@@ -67,12 +62,12 @@ export default function Partners() {
           </g>
         </svg>
 
-        <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-10">
+        <Container>
           <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
             <div>
               <motion.p
                 {...fadeUp}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.5, ease: EASE }}
                 className="mb-4 flex items-center gap-2.5 text-sm font-semibold text-primary"
               >
                 <span
@@ -85,7 +80,7 @@ export default function Partners() {
               <motion.div
                 ref={headingRef}
                 {...fadeUp}
-                transition={{ duration: 0.6, delay: 0.1 }}
+                transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
                 id="partners-heading"
                 className="space-y-1 sm:space-y-2"
               >
@@ -113,7 +108,7 @@ export default function Partners() {
 
             <motion.p
               {...fadeUp}
-              transition={{ duration: 0.5, delay: 0.2 }}
+              transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
               className="max-w-[52ch] text-[15px] leading-[1.75] text-body sm:text-base"
             >
               TOYMU collaborates with national and international organizations,
@@ -121,11 +116,11 @@ export default function Partners() {
               change and improve the lives of marginalized communities.
             </motion.p>
           </div>
-        </div>
+        </Container>
 
         <motion.div
           {...fadeUp}
-          transition={{ duration: 0.8, delay: 0.3 }}
+          transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
           className="relative mt-14 overflow-hidden py-2 sm:mt-16 lg:mt-20"
         >
           <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-[#FDFDFB] via-[#FDFDFB]/90 to-transparent sm:w-32" />
@@ -135,7 +130,7 @@ export default function Partners() {
             {[...rowOne, ...rowOne].map((name, i) => (
               <span
                 key={`r1-${i}`}
-                className="whitespace-nowrap font-heading text-[clamp(1.25rem,2.4vw,2rem)] font-semibold leading-none text-night/70 transition-colors duration-300 ease-out hover:text-primary"
+                className={`whitespace-nowrap font-heading text-[clamp(1.25rem,2.4vw,2rem)] font-semibold leading-none text-night/70 transition-colors duration-300 ${EASE_CLASS} hover:text-primary`}
               >
                 {name}
                 <span className="ml-4 inline-block h-1.5 w-1.5 -translate-y-1 rounded-full bg-primary/40 align-middle sm:ml-6" />
@@ -146,7 +141,7 @@ export default function Partners() {
 
         <motion.div
           {...fadeUp}
-          transition={{ duration: 0.8, delay: 0.4 }}
+          transition={{ duration: 0.8, delay: 0.4, ease: EASE }}
           className="relative mt-4 overflow-hidden py-2 sm:mt-6"
         >
           <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-[#FDFDFB] via-[#FDFDFB]/90 to-transparent sm:w-32" />
@@ -156,7 +151,7 @@ export default function Partners() {
             {[...rowTwo, ...rowTwo].map((name, i) => (
               <span
                 key={`r2-${i}`}
-                className="whitespace-nowrap font-heading text-[clamp(1.25rem,2.4vw,2rem)] font-semibold leading-none text-night/70 transition-colors duration-300 ease-out hover:text-primary"
+                className={`whitespace-nowrap font-heading text-[clamp(1.25rem,2.4vw,2rem)] font-semibold leading-none text-night/70 transition-colors duration-300 ${EASE_CLASS} hover:text-primary`}
               >
                 {name}
                 <span className="ml-4 inline-block h-1.5 w-1.5 -translate-y-1 rounded-full bg-primary/40 align-middle sm:ml-6" />
@@ -165,10 +160,10 @@ export default function Partners() {
           </div>
         </motion.div>
 
-        <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-10">
+        <Container>
           <motion.div
             {...fadeUp}
-            transition={{ duration: 0.5, delay: 0.5 }}
+            transition={{ duration: 0.5, delay: 0.5, ease: EASE }}
             className="mt-14 flex flex-wrap items-center justify-between gap-5 border-t border-night/10 pt-8 sm:mt-16"
           >
             <p className="max-w-[46ch] text-sm leading-relaxed text-body/70">
@@ -178,8 +173,8 @@ export default function Partners() {
             </p>
             <ActionButton href="/partners">View All Partners</ActionButton>
           </motion.div>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
       <style jsx>{`
         .marquee-track {

@@ -7,6 +7,9 @@ import { useRef } from "react";
 import { FiArrowRight } from "react-icons/fi";
 import { ActionButton } from "../ui/Buttons";
 import WordReveal from "../ui/WordReveal";
+import { Container } from "../ui/Container";
+import { Section } from "../ui/Section";
+import { fadeUp, EASE } from "@/lib/motion";
 
 const PROJECTS = [
   {
@@ -60,23 +63,14 @@ const PROJECTS = [
   },
 ];
 
-const fadeUp = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true },
-};
+const EASE_CLASS = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
 export default function Projects() {
   const headingRef = useRef<HTMLDivElement>(null);
   const headingInView = useInView(headingRef, { once: true, amount: 0.3 });
 
   return (
-    <section
-      id="projects"
-      aria-labelledby="projects-heading"
-      className="relative isolate overflow-hidden py-20 sm:py-28 lg:py-36"
-    >
-      {/* Project shape — open book */}
+    <Section id="projects" labelledBy="projects-heading">
       <svg
         aria-hidden
         viewBox="0 0 600 600"
@@ -88,19 +82,15 @@ export default function Projects() {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          {/* left page */}
           <path
             d="M300 180 C240 150, 160 150, 100 180 L100 460 C160 430, 240 430, 300 460 Z"
             strokeWidth="1.6"
           />
-          {/* right page */}
           <path
             d="M300 180 C360 150, 440 150, 500 180 L500 460 C440 430, 360 430, 300 460 Z"
             strokeWidth="1.6"
           />
-          {/* spine curve */}
           <path d="M300 180 L300 460" strokeWidth="1.4" />
-          {/* left page text lines */}
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <path
               key={`l${i}`}
@@ -108,7 +98,6 @@ export default function Projects() {
               strokeWidth="0.9"
             />
           ))}
-          {/* right page text lines */}
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <path
               key={`r${i}`}
@@ -116,12 +105,10 @@ export default function Projects() {
               strokeWidth="0.9"
             />
           ))}
-          {/* bookmark ribbon */}
           <path
             d="M380 150 L380 220 L395 205 L410 220 L410 150"
             strokeWidth="1.4"
           />
-          {/* underline flourish beneath */}
           <path
             d="M140 500 C220 490, 380 490, 460 500"
             strokeWidth="1.2"
@@ -130,7 +117,6 @@ export default function Projects() {
         </g>
       </svg>
 
-      {/* Spiral shape — bottom-left, mirrored */}
       <svg
         aria-hidden
         viewBox="0 0 600 600"
@@ -152,13 +138,12 @@ export default function Projects() {
         </g>
       </svg>
 
-      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-10">
-        {/* ─── Header ─────────────────────────────────────── */}
+      <Container>
         <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
           <div>
             <motion.p
               {...fadeUp}
-              transition={{ duration: 0.5 }}
+              transition={{ duration: 0.5, ease: EASE }}
               className="mb-4 flex items-center gap-2.5 text-sm font-semibold text-primary"
             >
               <span
@@ -171,7 +156,7 @@ export default function Projects() {
             <motion.div
               ref={headingRef}
               {...fadeUp}
-              transition={{ duration: 0.6, delay: 0.1 }}
+              transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
               id="projects-heading"
               className="space-y-1 sm:space-y-2"
             >
@@ -199,7 +184,7 @@ export default function Projects() {
 
           <motion.p
             {...fadeUp}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
             className="max-w-[52ch] text-[15px] leading-[1.75] text-body sm:text-base"
           >
             Explore TOYMU&apos;s development initiatives that strengthen
@@ -208,39 +193,35 @@ export default function Projects() {
           </motion.p>
         </div>
 
-        {/* ─── Projects ───────────────────────────────────── */}
         <ul role="list" className="mt-14 sm:mt-16 lg:mt-20">
           {PROJECTS.map((project, index) => (
             <motion.li
               key={project.no}
               {...fadeUp}
-              transition={{ duration: 0.7, delay: index * 0.12 }}
+              transition={{ duration: 0.7, delay: index * 0.12, ease: EASE }}
               className="group relative border-t border-night/10 py-10 last:border-b sm:py-12 lg:py-16"
             >
               <Link
                 href={`/projects/${project.no}`}
-                className="relative grid items-start gap-6 outline-none transition-colors duration-500 ease-out focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] lg:items-center lg:gap-12"
+                className={`relative grid items-start gap-6 outline-none transition-colors duration-500 ${EASE_CLASS} focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] lg:items-center lg:gap-12`}
               >
-                {/* Ghost numeral */}
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute -top-6 right-0 select-none font-heading text-[clamp(6rem,18vw,14rem)] font-bold leading-none tracking-tighter text-night/[0.04] transition-colors duration-700 ease-out group-hover:text-primary/[0.12] lg:left-auto lg:right-4 lg:top-1/2 lg:-translate-y-1/2"
+                  className={`pointer-events-none absolute -top-6 right-0 select-none font-heading text-[clamp(6rem,18vw,14rem)] font-bold leading-none tracking-tighter text-night/[0.04] transition-colors duration-700 ${EASE_CLASS} group-hover:text-primary/[0.12] lg:left-auto lg:right-4 lg:top-1/2 lg:-translate-y-1/2`}
                 >
                   {project.no}
                 </span>
 
-                {/* Featured image */}
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[22px_22px_22px_6px] bg-night ring-1 ring-night/10 lg:aspect-[5/4]">
                   <Image
                     src={project.image}
                     alt={project.alt}
                     fill
                     sizes="(min-width: 1024px) 32vw, 100vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    className={`object-cover transition-transform duration-700 ${EASE_CLASS} group-hover:scale-105`}
                   />
                 </div>
 
-                {/* Project details */}
                 <div className="relative flex flex-col">
                   <div className="flex flex-wrap items-baseline gap-3">
                     <span className="font-heading text-sm font-semibold tabular-nums text-primary">
@@ -274,9 +255,13 @@ export default function Projects() {
                     ))}
                   </dl>
 
-                  <span className="mt-6 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-primary transition-colors duration-300 ease-out group-hover:text-night">
+                  <span
+                    className={`mt-6 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-primary transition-colors duration-300 ${EASE_CLASS} group-hover:text-night`}
+                  >
                     View Project
-                    <FiArrowRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+                    <FiArrowRight
+                      className={`h-4 w-4 transition-transform duration-300 ${EASE_CLASS} group-hover:translate-x-1`}
+                    />
                   </span>
                 </div>
               </Link>
@@ -284,10 +269,9 @@ export default function Projects() {
           ))}
         </ul>
 
-        {/* ─── Footer CTA ─────────────────────────────────── */}
         <motion.div
           {...fadeUp}
-          transition={{ duration: 0.5, delay: 0.6 }}
+          transition={{ duration: 0.5, delay: 0.6, ease: EASE }}
           className="mt-12 flex flex-wrap items-center justify-between gap-5 border-t border-night/10 pt-8 sm:mt-14"
         >
           <p className="max-w-[46ch] text-sm leading-relaxed text-body/70">
@@ -296,7 +280,7 @@ export default function Projects() {
           </p>
           <ActionButton href="/projects">View All Projects</ActionButton>
         </motion.div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

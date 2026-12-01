@@ -7,6 +7,9 @@ import { useRef } from "react";
 import { FiArrowRight } from "react-icons/fi";
 import { ActionButton } from "../ui/Buttons";
 import WordReveal from "../ui/WordReveal";
+import { Container } from "../ui/Container";
+import { Section } from "../ui/Section";
+import { fadeUp, EASE } from "@/lib/motion";
 
 const NEWS = [
   {
@@ -44,23 +47,18 @@ const NEWS = [
   },
 ];
 
-const fadeUp = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true },
-};
+const EASE_CLASS = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
 export default function News() {
   const headingRef = useRef<HTMLDivElement>(null);
   const headingInView = useInView(headingRef, { once: true, amount: 0.3 });
 
   return (
-    <section
+    <Section
       id="news"
-      aria-labelledby="news-heading"
-      className="relative isolate overflow-hidden bg-night py-20 text-white sm:py-28 lg:py-36"
+      labelledBy="news-heading"
+      className="bg-night text-white"
     >
-      {/* News shape — megaphone / broadcast */}
       <svg
         aria-hidden
         viewBox="0 0 600 600"
@@ -72,22 +70,13 @@ export default function News() {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          {/* megaphone body — cone shape */}
           <path d="M120 280 L340 180 L340 420 L120 320 Z" strokeWidth="1.8" />
-
-          {/* megaphone mouth (front, rounded) */}
           <path d="M340 180 C390 220, 390 380, 340 420" strokeWidth="1.8" />
-
-          {/* handle */}
           <path
             d="M180 340 L180 420 C180 445, 200 465, 225 465 C250 465, 270 445, 270 420 L270 380"
             strokeWidth="1.6"
           />
-
-          {/* trigger */}
           <path d="M140 290 L140 320" strokeWidth="1.4" />
-
-          {/* sound waves — concentric arcs from the mouth */}
           <path d="M400 200 C440 240, 440 360, 400 400" strokeWidth="1.4" />
           <path
             d="M430 170 C490 220, 490 380, 430 430"
@@ -99,21 +88,18 @@ export default function News() {
             strokeWidth="1"
             strokeDasharray="2 10"
           />
-
-          {/* small radiating dots */}
           <circle cx="420" cy="300" r="3" fill="currentColor" stroke="none" />
           <circle cx="470" cy="260" r="2.5" fill="currentColor" stroke="none" />
           <circle cx="470" cy="340" r="2.5" fill="currentColor" stroke="none" />
         </g>
       </svg>
 
-      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-10">
-        {/* ─── Header ─────────────────────────────────────── */}
+      <Container>
         <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
           <div>
             <motion.p
               {...fadeUp}
-              transition={{ duration: 0.5 }}
+              transition={{ duration: 0.5, ease: EASE }}
               className="mb-4 flex items-center gap-2.5 text-sm font-semibold text-sprout"
             >
               <span
@@ -126,7 +112,7 @@ export default function News() {
             <motion.div
               ref={headingRef}
               {...fadeUp}
-              transition={{ duration: 0.6, delay: 0.1 }}
+              transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
               id="news-heading"
               className="space-y-1 sm:space-y-2"
             >
@@ -154,7 +140,7 @@ export default function News() {
 
           <motion.p
             {...fadeUp}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
             className="max-w-[52ch] text-[15px] leading-[1.75] text-white/75 sm:text-base"
           >
             Stay informed about TOYMU&apos;s latest activities, community
@@ -163,7 +149,6 @@ export default function News() {
           </motion.p>
         </div>
 
-        {/* ─── News cards ─────────────────────────────────── */}
         <ul
           role="list"
           className="mt-14 grid grid-cols-1 gap-5 sm:mt-16 sm:grid-cols-2 sm:gap-6 lg:mt-20 lg:grid-cols-3 lg:gap-6"
@@ -172,37 +157,35 @@ export default function News() {
             <motion.li
               key={item.id}
               {...fadeUp}
-              transition={{ duration: 0.7, delay: index * 0.12 }}
+              transition={{ duration: 0.7, delay: index * 0.12, ease: EASE }}
               className="group relative"
             >
               <Link
                 href={`/news/${item.id}`}
-                className="relative flex h-full flex-col overflow-hidden rounded-[20px_20px_20px_6px] border border-white/10 bg-white/[0.03] outline-none transition-all duration-500 ease-out hover:border-sprout/40 hover:bg-white/[0.05] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sprout"
+                className={`relative flex h-full flex-col overflow-hidden rounded-[20px_20px_20px_6px] border border-white/10 bg-white/[0.03] outline-none transition-all duration-500 ${EASE_CLASS} hover:border-sprout/40 hover:bg-white/[0.05] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sprout`}
               >
-                {/* Image */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0D4A2B]">
                   <Image
                     src={item.image}
                     alt={item.alt}
                     fill
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    className={`object-cover transition-transform duration-700 ${EASE_CLASS} group-hover:scale-105`}
                   />
 
-                  {/* Vertical category tab — unrolls on hover */}
-                  <span className="pointer-events-none absolute inset-y-0 left-0 flex w-9 -translate-x-full items-center justify-center bg-sprout text-night transition-transform duration-500 ease-out group-hover:translate-x-0">
+                  <span
+                    className={`pointer-events-none absolute inset-y-0 left-0 flex w-9 -translate-x-full items-center justify-center bg-sprout text-night transition-transform duration-500 ${EASE_CLASS} group-hover:translate-x-0`}
+                  >
                     <span className="rotate-180 text-[9px] font-bold uppercase tracking-[0.16em] [writing-mode:vertical-rl]">
                       {item.category}
                     </span>
                   </span>
 
-                  {/* Corner date */}
                   <span className="absolute right-3 top-3 rounded-full bg-night/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
                     {item.date}
                   </span>
                 </div>
 
-                {/* Content */}
                 <div className="flex flex-1 flex-col p-4 sm:p-5">
                   <h3 className="font-heading text-[15px] font-bold leading-snug tracking-[-0.01em] text-white sm:text-base">
                     {item.title}
@@ -211,9 +194,13 @@ export default function News() {
                     {item.excerpt}
                   </p>
 
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-sprout transition-colors duration-300 ease-out group-hover:text-white">
+                  <span
+                    className={`mt-auto inline-flex items-center gap-1.5 pt-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-sprout transition-colors duration-300 ${EASE_CLASS} group-hover:text-white`}
+                  >
                     Read
-                    <FiArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+                    <FiArrowRight
+                      className={`h-3.5 w-3.5 transition-transform duration-300 ${EASE_CLASS} group-hover:translate-x-1`}
+                    />
                   </span>
                 </div>
               </Link>
@@ -221,10 +208,9 @@ export default function News() {
           ))}
         </ul>
 
-        {/* ─── Footer CTA ─────────────────────────────────── */}
         <motion.div
           {...fadeUp}
-          transition={{ duration: 0.5, delay: 0.5 }}
+          transition={{ duration: 0.5, delay: 0.5, ease: EASE }}
           className="mt-12 flex flex-wrap items-center justify-between gap-5 border-t border-white/10 pt-8 sm:mt-14"
         >
           <p className="max-w-[46ch] text-sm leading-relaxed text-white/60">
@@ -238,7 +224,7 @@ export default function News() {
             View All News
           </ActionButton>
         </motion.div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

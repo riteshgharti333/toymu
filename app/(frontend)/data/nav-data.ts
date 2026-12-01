@@ -38,7 +38,7 @@ export const navItems: NavItem[] = [
     label: "Resources",
     children: [
       { label: "Policies & Guidelines", href: "/resources/policies" },
-      { label: "Reports & Publications", href: "/resources/reports" },
+      { label: "Reports & Publications", href: "/resources/publications" },
       { label: "News & Updates", href: "/resources/news" },
       { label: "Photo Gallery", href: "/resources/gallery" },
     ],

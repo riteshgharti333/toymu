@@ -29,7 +29,7 @@ const DESKTOP_QUERY = "(min-width: 1180px)";
 
 const links: (typeof navItems)[number][] = [
   ...navItems,
-  { label: "Contact Us", href: "/contact" } as (typeof navItems)[number],
+  { label: "Contact Us", href: "/contact-us" } as (typeof navItems)[number],
 ];
 
 const focusRing =

@@ -1,4 +1,5 @@
 import About from "./_components/site/About";
+import CommunityVoices from "./_components/site/CommunityVoices";
 import Gallery from "./_components/site/Gallery";
 import Hero from "./_components/site/Hero";
 import Impact from "./_components/site/Impact";
@@ -18,6 +19,7 @@ export default function HomePage() {
       <News />
       <Gallery />
       <Partners />
+      <CommunityVoices />
     </>
   );
 }

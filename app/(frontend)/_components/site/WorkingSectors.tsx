@@ -6,6 +6,9 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { ActionButton } from "../ui/Buttons";
 import WordReveal from "../ui/WordReveal";
+import { Container } from "../ui/Container";
+import { Section } from "../ui/Section";
+import { fadeUp, EASE } from "@/lib/motion";
 
 const SECTORS = [
   {
@@ -62,23 +65,17 @@ const CONTOUR_PATH =
   "M800 240 C850 235 880 270 875 310 C870 355 830 375 790 368 C745 360 722 325 730 290 C738 255 765 243 800 240Z";
 const CONTOUR_SCALES = [1, 1.9, 2.9, 4, 5.2, 6.6];
 
-const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
-
-const fadeUp = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true },
-};
+const EASE_CLASS = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
 export default function WorkingSectors() {
   const headingRef = useRef<HTMLDivElement>(null);
   const headingInView = useInView(headingRef, { once: true, amount: 0.3 });
 
   return (
-    <section
+    <Section
       id="sectors"
-      aria-labelledby="sectors-heading"
-      className="relative isolate overflow-hidden bg-night py-20 text-white sm:py-28 lg:py-36"
+      labelledBy="sectors-heading"
+      className="bg-night text-white"
     >
       <svg
         aria-hidden
@@ -102,12 +99,12 @@ export default function WorkingSectors() {
         ))}
       </svg>
 
-      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-10">
+      <Container>
         <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
           <div>
             <motion.p
               {...fadeUp}
-              transition={{ duration: 0.5 }}
+              transition={{ duration: 0.5, ease: EASE }}
               className="mb-4 flex items-center gap-2.5 text-sm font-semibold text-sprout"
             >
               <span
@@ -120,7 +117,7 @@ export default function WorkingSectors() {
             <motion.div
               ref={headingRef}
               {...fadeUp}
-              transition={{ duration: 0.6, delay: 0.1 }}
+              transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
               id="sectors-heading"
               className="space-y-1 sm:space-y-2"
             >
@@ -148,7 +145,7 @@ export default function WorkingSectors() {
 
           <motion.p
             {...fadeUp}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
             className="max-w-[52ch] text-[15px] leading-[1.75] text-white/75 sm:text-base"
           >
             TOYMU works to empower marginalized communities in the Chittagong
@@ -166,12 +163,12 @@ export default function WorkingSectors() {
             <motion.li
               key={sector.no}
               {...fadeUp}
-              transition={{ duration: 0.7, delay: index * 0.1 }}
+              transition={{ duration: 0.7, delay: index * 0.1, ease: EASE }}
               className={index % 3 === 1 ? "lg:translate-y-12" : ""}
             >
               <Link
                 href={`/working-sectors#${sector.no}`}
-                className="group flex h-full flex-col overflow-hidden rounded-[22px_22px_22px_6px] border border-white/10 bg-white/[0.03] transition-all duration-500 ease-out hover:border-sprout/60 hover:bg-white/[0.06] hover:shadow-[0_24px_50px_-30px_rgba(201,242,107,0.35)] focus-visible:border-sprout focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sprout"
+                className={`group flex h-full flex-col overflow-hidden rounded-[22px_22px_22px_6px] border border-white/10 bg-white/[0.03] transition-all duration-500 ${EASE_CLASS} hover:border-sprout/60 hover:bg-white/[0.06] hover:shadow-[0_24px_50px_-30px_rgba(201,242,107,0.35)] focus-visible:border-sprout focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sprout`}
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0D4A2B]">
                   <Image
@@ -180,11 +177,11 @@ export default function WorkingSectors() {
                     fill
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     priority={index < 2}
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    className={`object-cover transition-transform duration-700 ${EASE_CLASS} group-hover:scale-105`}
                   />
                   <span
                     aria-hidden
-                    className="absolute bottom-0 right-0 flex h-14 w-14 origin-bottom-right items-end justify-end rounded-tl-full bg-sprout pb-2.5 pr-2.5 text-night transition-transform duration-300 ease-out group-hover:scale-110"
+                    className={`absolute bottom-0 right-0 flex h-14 w-14 origin-bottom-right items-end justify-end rounded-tl-full bg-sprout pb-2.5 pr-2.5 text-night transition-transform duration-300 ${EASE_CLASS} group-hover:scale-110`}
                   >
                     <svg
                       width="18"
@@ -219,7 +216,7 @@ export default function WorkingSectors() {
 
         <motion.div
           {...fadeUp}
-          transition={{ duration: 0.5, delay: 0.6 }}
+          transition={{ duration: 0.5, delay: 0.6, ease: EASE }}
           className="mt-12 flex flex-wrap items-center justify-between gap-5 border-t border-white/10 pt-8 sm:mt-14"
         >
           <p className="max-w-[46ch] text-sm leading-relaxed text-white/70">
@@ -233,7 +230,7 @@ export default function WorkingSectors() {
             View All 10 Working Sectors
           </ActionButton>
         </motion.div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

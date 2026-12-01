@@ -12,6 +12,9 @@ import {
 } from "framer-motion";
 import { ActionButton } from "../ui/Buttons";
 import WordReveal from "../ui/WordReveal";
+import { Container } from "../ui/Container";
+import { Section } from "../ui/Section";
+import { fadeUp, EASE } from "@/lib/motion";
 
 const STATS = [
   {
@@ -40,23 +43,12 @@ const STATS = [
   },
 ];
 
-const fadeUp = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true },
-};
-
 export default function Impact() {
   const headingRef = useRef<HTMLDivElement>(null);
   const headingInView = useInView(headingRef, { once: true, amount: 0.3 });
 
   return (
-    <section
-      id="impact"
-      aria-labelledby="impact-heading"
-      className="relative isolate overflow-hidden py-20 sm:py-28 lg:py-36"
-    >
-      {/* Impact shape — rising growth / progress line */}
+    <Section id="impact" labelledBy="impact-heading">
       <svg
         aria-hidden
         viewBox="0 0 600 600"
@@ -68,7 +60,6 @@ export default function Impact() {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          {/* ascending bars */}
           <rect x="90" y="440" width="44" height="80" strokeWidth="1.4" />
           <rect x="160" y="380" width="44" height="140" strokeWidth="1.4" />
           <rect x="230" y="320" width="44" height="200" strokeWidth="1.4" />
@@ -76,17 +67,14 @@ export default function Impact() {
           <rect x="370" y="180" width="44" height="340" strokeWidth="1.4" />
           <rect x="440" y="110" width="44" height="410" strokeWidth="1.4" />
 
-          {/* growth line zigzagging up through the bars */}
           <path
             d="M110 480 L180 420 L250 360 L320 290 L390 220 L460 150"
             strokeWidth="1.8"
             strokeDasharray="6 6"
           />
 
-          {/* arrowhead at the end */}
           <path d="M460 150 L480 140 M460 150 L470 170" strokeWidth="2" />
 
-          {/* sparkline dots on the line */}
           {[
             [110, 480],
             [180, 420],
@@ -105,17 +93,16 @@ export default function Impact() {
             />
           ))}
 
-          {/* baseline */}
           <line x1="70" y1="520" x2="500" y2="520" strokeWidth="1" />
         </g>
       </svg>
-      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-10">
-        {/* ─── Header ─────────────────────────────────────── */}
+
+      <Container>
         <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
           <div>
             <motion.p
               {...fadeUp}
-              transition={{ duration: 0.5 }}
+              transition={{ duration: 0.5, ease: EASE }}
               className="mb-4 flex items-center gap-2.5 text-sm font-semibold text-primary"
             >
               <span
@@ -128,7 +115,7 @@ export default function Impact() {
             <motion.div
               ref={headingRef}
               {...fadeUp}
-              transition={{ duration: 0.6, delay: 0.1 }}
+              transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
               id="impact-heading"
               className="space-y-1 sm:space-y-2"
             >
@@ -156,7 +143,7 @@ export default function Impact() {
 
           <motion.p
             {...fadeUp}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
             className="max-w-[52ch] text-[15px] leading-[1.75] text-body sm:text-base"
           >
             Since 1994, TOYMU has worked alongside marginalized communities in
@@ -165,12 +152,10 @@ export default function Impact() {
           </motion.p>
         </div>
 
-        {/* ─── Two-column body ───────────────────────────── */}
         <div className="mt-14 grid gap-10 sm:mt-16 lg:mt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
-          {/* Left — image */}
           <motion.figure
             {...fadeUp}
-            transition={{ duration: 0.9, delay: 0.1 }}
+            transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
             className="relative aspect-[4/5] w-full overflow-hidden rounded-[26px_26px_26px_6px] bg-night ring-1 ring-night/10"
           >
             <Image
@@ -195,14 +180,17 @@ export default function Impact() {
             </figcaption>
           </motion.figure>
 
-          {/* Right — stat stack */}
           <div className="flex flex-col justify-center">
             <ul role="list" className="flex flex-col gap-6 sm:gap-7">
               {STATS.map((stat, index) => (
                 <motion.li
                   key={stat.label}
                   {...fadeUp}
-                  transition={{ duration: 0.6, delay: 0.15 + index * 0.1 }}
+                  transition={{
+                    duration: 0.6,
+                    delay: 0.15 + index * 0.1,
+                    ease: EASE,
+                  }}
                   className="grid grid-cols-[minmax(0,auto)_1fr] items-center gap-x-6 border-b border-night/10 pb-6 sm:gap-x-8 sm:pb-7 last:border-b-0 last:pb-0"
                 >
                   <StatNumber
@@ -224,10 +212,9 @@ export default function Impact() {
           </div>
         </div>
 
-        {/* ─── Supporting copy + CTA ──────────────────────── */}
         <motion.p
           {...fadeUp}
-          transition={{ duration: 0.6, delay: 0.6 }}
+          transition={{ duration: 0.6, delay: 0.6, ease: EASE }}
           className="mt-14 max-w-[62ch] text-[15px] leading-[1.8] text-body/85 sm:mt-16 sm:text-base"
         >
           Through community-driven initiatives, TOYMU continues to create
@@ -237,7 +224,7 @@ export default function Impact() {
 
         <motion.div
           {...fadeUp}
-          transition={{ duration: 0.5, delay: 0.75 }}
+          transition={{ duration: 0.5, delay: 0.75, ease: EASE }}
           className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-night/10 pt-8"
         >
           <p className="max-w-[46ch] text-sm leading-relaxed text-body/70">
@@ -245,8 +232,8 @@ export default function Impact() {
           </p>
           <ActionButton href="/impact">Explore Our Impact</ActionButton>
         </motion.div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }
 
