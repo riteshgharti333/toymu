@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { notFound, useParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -31,7 +31,7 @@ const reveal = (delay = 0) => ({
 
 /* ─── PAGE ───────────────────────────────────────────────── */
 
-export default function GalleryAlbumPage() {
+function GalleryAlbumContent() {
   const { slug } = useParams<{ slug: string }>();
 
   const album = useMemo(() => getAlbum(slug), [slug]);
@@ -424,5 +424,15 @@ function RelatedSection({ items }: { items: Album[] }) {
         </motion.div>
       </Container>
     </section>
+  );
+}
+
+export default function GalleryAlbumPage() {
+  return (
+    <Suspense
+      fallback={<div className="min-h-[70vh] animate-pulse bg-mist/40" />}
+    >
+      <GalleryAlbumContent />
+    </Suspense>
   );
 }

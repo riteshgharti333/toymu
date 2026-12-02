@@ -113,7 +113,7 @@ const TILE_SHAPES = [
 /* Footer                                                             */
 /* ------------------------------------------------------------------ */
 
-export default function Footer() {
+export default function Footer({ year }: { year: number }) {
   const reduceMotion = useReducedMotion();
 
   const scrollToTop = () =>
@@ -254,8 +254,7 @@ export default function Footer() {
           {/* 5. Bottom bar */}
           <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-white/10 pt-6">
             <p className="text-[12px] text-white/50">
-              © {new Date().getFullYear()} Toymu Foundation. All rights
-              reserved.
+              © {year} Toymu Foundation. All rights reserved.
             </p>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-white/50">

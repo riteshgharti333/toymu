@@ -250,13 +250,33 @@ const SECTIONS: PolicySection[] = [
   },
 ];
 
-const prettyDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+// const prettyDate = (iso: string) =>
+//   new Date(iso).toLocaleDateString("en-GB", {
+//     day: "numeric",
+//     month: "long",
+//     year: "numeric",
+//     timeZone: "UTC",
+//   });
+
+const prettyDate = (iso: string) => {
+  const months = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return `${d} ${months[m - 1]} ${y}`;
+};
 
 const reveal = (delay = 0) => ({
   ...fadeUp,

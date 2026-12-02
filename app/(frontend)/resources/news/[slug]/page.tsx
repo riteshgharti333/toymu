@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { notFound, useParams } from "next/navigation";
 import {
@@ -452,7 +452,7 @@ function ArticleBody({ blocks }: { blocks: Block[] }) {
   );
 }
 
-export default function NewsArticlePage() {
+function NewsArticleContent() {
   const { slug } = useParams<{ slug: string }>();
 
   const published = useMemo(
@@ -756,5 +756,15 @@ function RelatedSection({ items }: { items: Article[] }) {
         </motion.div>
       </Container>
     </section>
+  );
+}
+
+export default function NewsArticlePage() {
+  return (
+    <Suspense
+      fallback={<div className="min-h-[70vh] animate-pulse bg-mist/40" />}
+    >
+      <NewsArticleContent />
+    </Suspense>
   );
 }

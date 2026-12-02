@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import About from "./_components/site/About";
 import CommunityVoices from "./_components/site/CommunityVoices";
 import Gallery from "./_components/site/Gallery";
@@ -19,7 +20,11 @@ export default function HomePage() {
       <News />
       <Gallery />
       <Partners />
-      <CommunityVoices />
+      <Suspense
+        fallback={<div className="min-h-[520px] animate-pulse bg-mist/40" />}
+      >
+        <CommunityVoices />
+      </Suspense>
     </>
   );
 }

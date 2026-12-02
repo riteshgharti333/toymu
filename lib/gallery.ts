@@ -180,13 +180,40 @@ const SAMPLE_ALBUMS: Album[] = [
 
 export const ALBUMS: Album[] = SHOW_SAMPLE_DATA ? SAMPLE_ALBUMS : [];
 
-export const prettyDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+// export const prettyDate = (iso: string) =>
+//   new Date(iso).toLocaleDateString("en-GB", {
+//     day: "numeric",
+//     month: "short",
+//     year: "numeric",
+//     timeZone: "UTC",
+//   });
+
+// lib/dates.ts
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+export function prettyDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+// export function yearOf(iso: string): number | undefined {
+//   const y = Number(iso.slice(0, 4));
+//   return Number.isNaN(y) ? undefined : y;
+// }
 
 export const yearOf = (iso: string) => new Date(iso).getUTCFullYear();
 
