@@ -1,31 +1,23 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
   MotionConfig,
   motion,
+  useMotionValue,
   useReducedMotion,
-  useSpring,
+  useTransform,
   type MotionValue,
 } from "framer-motion";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { A11y, Autoplay, EffectFade, Keyboard } from "swiper/modules";
-import type { Swiper as SwiperType } from "swiper";
-import "swiper/css";
-import "swiper/css/effect-fade";
 
 import { ActionButton, SecondaryButton } from "../ui/Buttons";
 import WordReveal from "../ui/WordReveal";
 import CountUp from "../ui/CountUp";
 
 const AUTOPLAY_MS = 7000;
-const AUTOPLAY_S = AUTOPLAY_MS / 1000;
 const EASE = [0.22, 1, 0.36, 1] as const;
-const focusRing =
-  "outline-none focus-visible:ring-2 focus-visible:ring-[#C9F26B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#062B1A]";
-const pad = (n: number) => String(n).padStart(2, "0");
 
 type Slide = {
   tab: string;
@@ -35,7 +27,6 @@ type Slide = {
   alt: string;
   focus?: string;
   stat?: { value: number; label: string; prefix?: string; suffix?: string };
-  cta: { label: string; href: string };
 };
 
 const slides: Slide[] = [
@@ -44,263 +35,247 @@ const slides: Slide[] = [
     title: "Every child deserves a place to learn",
     description:
       "Help children stay in school with books, supplies and people who believe in what they can become.",
-    image: "https://picsum.photos/seed/toymu-education/1600/2000",
+    image:
+      "https://images.unsplash.com/photo-1497486751825-1233686d5d80?auto=format&fit=crop&w=1600&q=80",
     alt: "Children learning together in a classroom",
+    focus: "center 40%",
     stat: { value: 1240, label: "children supported", suffix: "+" },
-    cta: { label: "Support education", href: "/donate" },
   },
   {
     tab: "Health",
     title: "Care that reaches the last home",
     description:
       "Bring health checks and clear guidance closer to families who live far from services.",
-    image: "https://picsum.photos/seed/toymu-health/1600/2000",
+    image:
+      "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1600&q=80",
     alt: "A health worker speaking with a family",
-    stat: { value: 86, label: "health camps held", suffix: "" },
-    cta: { label: "Support health care", href: "/donate" },
+    focus: "center 35%",
+    stat: { value: 86, label: "health camps held" },
   },
   {
     tab: "Women",
     title: "When women lead, families grow stronger",
     description:
       "Back women with practical skills and the confidence to earn, decide and lead.",
-    image: "https://picsum.photos/seed/toymu-women/1600/2000",
+    image:
+      "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=1600&q=80",
     alt: "Women taking part in a skills workshop",
+    focus: "center 30%",
     stat: { value: 540, label: "women trained", suffix: "+" },
-    cta: { label: "Empower women", href: "/donate" },
   },
   {
     tab: "Environment",
     title: "Plant today for the shade of tomorrow",
     description:
       "Work with local communities to protect land, water and the green spaces they share.",
-    image: "https://picsum.photos/seed/toymu-environment/1600/2000",
+    image:
+      "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1600&q=80",
     alt: "Volunteers planting young trees",
+    focus: "center 50%",
     stat: { value: 12000, label: "trees planted", suffix: "+" },
-    cta: { label: "Join as a volunteer", href: "/contact" },
   },
   {
     tab: "Relief",
     title: "Standing together when it matters most",
     description:
       "Help families get food, shelter and essentials when a crisis turns life upside down.",
-    image: "https://picsum.photos/seed/toymu-relief/1600/2000",
+    image:
+      "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1600&q=80",
     alt: "Volunteers handing out relief supplies",
+    focus: "center 45%",
     stat: { value: 3200, label: "families reached", suffix: "+" },
-    cta: { label: "Give to relief", href: "/donate" },
   },
 ];
 
-const fadeUpMount = (delay = 0, distance = 20) => ({
-  initial: { opacity: 0, y: distance },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.7, ease: EASE, delay },
-});
+const focusRing =
+  "outline-none focus-visible:ring-2 focus-visible:ring-[#C9F26B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#062B1A]";
+
+const SHAPES = [
+  "rounded-tl-[88px] rounded-br-[88px] rounded-tr-[20px] rounded-bl-[20px] lg:rounded-tl-[170px] lg:rounded-br-[170px] lg:rounded-tr-[28px] lg:rounded-bl-[28px]",
+  "rounded-tr-[88px] rounded-bl-[88px] rounded-tl-[20px] rounded-br-[20px] lg:rounded-tr-[170px] lg:rounded-bl-[170px] lg:rounded-tl-[28px] lg:rounded-br-[28px]",
+  "rounded-l-[20px] rounded-r-[160px] lg:rounded-l-[28px] lg:rounded-r-[300px]",
+];
+
+const SHAPE_MORPH =
+  "transition-[border-radius] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)]";
+
+function useAutoplay(
+  enabled: boolean,
+  duration: number,
+  resetKey: number,
+  onComplete: () => void,
+) {
+  const progress = useMotionValue(0);
+  const done = useRef(onComplete);
+  done.current = onComplete;
+
+  useEffect(() => {
+    progress.set(0);
+  }, [resetKey, progress]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.max(0, Math.min(now - last, 100));
+      last = now;
+      const next = progress.get() + dt / duration;
+      if (next >= 1) {
+        progress.set(0);
+        done.current();
+        return;
+      }
+      progress.set(next);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [enabled, duration, resetKey, progress]);
+
+  return progress;
+}
 
 export default function Hero() {
   const reduceMotion = useReducedMotion();
-  const swiperRef = useRef<SwiperType | null>(null);
+  const count = slides.length;
+
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const [focusPaused, setFocusPaused] = useState(false);
 
-  useEffect(() => {
-    const id = setTimeout(() => setMounted(true), 80);
-    return () => clearTimeout(id);
-  }, []);
+  const playing = !userPaused && !focusPaused;
 
-  const x = useSpring(0, { stiffness: 50, damping: 20 });
-  const y = useSpring(0, { stiffness: 50, damping: 20 });
-
-  const onMove = (e: PointerEvent<HTMLElement>) => {
-    if (reduceMotion || e.pointerType !== "mouse") return;
-    const r = e.currentTarget.getBoundingClientRect();
-    x.set(((e.clientX - r.left) / r.width - 0.5) * -22);
-    y.set(((e.clientY - r.top) / r.height - 0.5) * -16);
-  };
-
-  const togglePlay = () => {
-    const s = swiperRef.current;
-    if (!s) return;
-    if (paused) s.autoplay.start();
-    else s.autoplay.stop();
-    setPaused(!paused);
-  };
-
-  const goTo = (i: number) => swiperRef.current?.slideTo(i);
-  const slide = slides[active];
+  const next = useCallback(() => setActive((i) => (i + 1) % count), [count]);
+  const prev = useCallback(
+    () => setActive((i) => (i - 1 + count) % count),
+    [count],
+  );
+  const progress = useAutoplay(playing, AUTOPLAY_MS, active, next);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <section
         aria-roledescription="carousel"
         aria-label="Our work"
-        onPointerMove={onMove}
-        onPointerLeave={() => {
-          x.set(0);
-          y.set(0);
+        onFocus={(e) => {
+          if (e.target.matches(":focus-visible")) setFocusPaused(true);
         }}
-        className="relative isolate -mt-[84px] flex min-h-[max(640px,100svh)] flex-col overflow-hidden bg-[#062B1A] text-white"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setFocusPaused(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") next();
+          if (e.key === "ArrowLeft") prev();
+        }}
+        className="relative isolate -mt-[84px] overflow-hidden bg-[#062B1A] text-white"
       >
-        <HeroPhotos
-          x={x}
-          y={y}
-          mounted={mounted}
-          reduceMotion={reduceMotion}
-          swiperRef={swiperRef}
-          onSlideChange={setActive}
-        />
-        <HeroShading mounted={mounted} />
+        <Backdrop active={active} reduceMotion={!!reduceMotion} />
 
-        <HeroContent
-          slides={slides}
-          active={active}
-          slide={slide}
-          mounted={mounted}
-          goTo={goTo}
-          paused={paused}
-          reduceMotion={reduceMotion}
-          onTogglePlay={togglePlay}
-          onNext={() => swiperRef.current?.slideNext()}
-          onPrev={() => swiperRef.current?.slidePrev()}
-        />
+        <div className="mx-auto flex min-h-[max(700px,100svh)] max-w-[1232px] flex-col px-5 pb-8 pt-[124px] sm:px-8 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-20 lg:pb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
+            className="min-w-0"
+          >
+            <p className="mb-6 flex items-center gap-3 text-[13px] font-bold uppercase tracking-[0.2em] text-[#C9F26B]">
+              <span
+                aria-hidden
+                className="h-2.5 w-2.5 rounded-[50%_0] bg-[#C9F26B]"
+              />
+              Toymu Foundation
+              <span aria-hidden className="h-px w-12 bg-[#C9F26B]/50" />
+            </p>
+
+            <SlideCopy active={active} />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, ease: EASE, delay: 0.2 }}
+            className="mt-8 lg:mt-0"
+          >
+            <PhotoFrame
+              active={active}
+              reduceMotion={!!reduceMotion}
+              onNext={next}
+              onPrev={prev}
+            />
+          </motion.div>
+
+          <div className="mt-auto w-full pt-8 lg:col-span-2 lg:mt-0 lg:pt-0">
+            <Controls
+              active={active}
+              progress={progress}
+              userPaused={userPaused}
+              onSelect={setActive}
+              onPrev={prev}
+              onNext={next}
+              onTogglePlay={() => setUserPaused((p) => !p)}
+            />
+          </div>
+        </div>
       </section>
     </MotionConfig>
   );
 }
 
-function HeroPhotos({
-  x,
-  y,
-  mounted,
+function Backdrop({
+  active,
   reduceMotion,
-  swiperRef,
-  onSlideChange,
 }: {
-  x: MotionValue<number>;
-  y: MotionValue<number>;
-  mounted: boolean;
-  reduceMotion: boolean | null;
-  swiperRef: React.MutableRefObject<SwiperType | null>;
-  onSlideChange: (idx: number) => void;
+  active: number;
+  reduceMotion: boolean;
 }) {
+  const slide = slides[active];
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: mounted ? 1 : 0 }}
-      transition={{ duration: 1.4, ease: EASE }}
-      style={{ x, y }}
-      className="absolute -inset-4 -z-20"
-    >
-      <Swiper
-        modules={[Autoplay, EffectFade, Keyboard, A11y]}
-        effect="fade"
-        fadeEffect={{ crossFade: true }}
-        loop
-        speed={reduceMotion ? 0 : 1400}
-        keyboard={{ enabled: true, onlyInViewport: true }}
-        autoplay={{
-          delay: AUTOPLAY_MS,
-          disableOnInteraction: false,
-          pauseOnMouseEnter: true,
-        }}
-        onSwiper={(s) => {
-          swiperRef.current = s;
-          if (!reduceMotion) s.autoplay.start();
-        }}
-        onSlideChange={(s) => onSlideChange(s.realIndex)}
-        className="h-full w-full cursor-grab active:cursor-grabbing"
-      >
-        {slides.map((s, i) => (
-          <SwiperSlide key={s.image}>
-            <div className="absolute inset-0 bg-[#0D4A2B]">
+    <>
+      <div aria-hidden className="absolute inset-0 -z-20 bg-[#062B1A]">
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={active}
+            className="absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 1.4, ease: "easeInOut" }}
+          >
+            <motion.div
+              className="absolute inset-0"
+              initial={{ scale: reduceMotion ? 1 : 1.06 }}
+              animate={{ scale: 1 }}
+              transition={{
+                duration: reduceMotion ? 0 : AUTOPLAY_MS / 1000 + 1.4,
+                ease: "linear",
+              }}
+            >
               <Image
-                src={s.image}
-                alt={s.alt}
+                src={slide.image}
+                alt=""
                 fill
-                priority={i === 0}
+                priority={active === 0}
                 sizes="100vw"
                 className="object-cover"
-                style={{ objectPosition: s.focus ?? "center" }}
+                style={{ objectPosition: slide.focus ?? "center" }}
               />
-            </div>
-          </SwiperSlide>
-        ))}
-      </Swiper>
-    </motion.div>
-  );
-}
-
-function HeroShading({ mounted }: { mounted: boolean }) {
-  return (
-    <motion.div
-      aria-hidden
-      initial={{ opacity: 0 }}
-      animate={{ opacity: mounted ? 1 : 0 }}
-      transition={{ duration: 1.4, ease: EASE, delay: 0.2 }}
-      className="pointer-events-none absolute inset-0 -z-10"
-    >
-      <div className="absolute inset-0 bg-[#062B1A]/30" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#031A0F]/85 via-[#031A0F]/40 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#031A0F]/95 via-[#031A0F]/50 to-transparent" />
-      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#031A0F]/60 to-transparent" />
-    </motion.div>
-  );
-}
-
-function HeroContent({
-  slides,
-  active,
-  slide,
-  mounted,
-  goTo,
-  paused,
-  reduceMotion,
-  onTogglePlay,
-  onNext,
-  onPrev,
-}: {
-  slides: Slide[];
-  active: number;
-  slide: Slide;
-  mounted: boolean;
-  goTo: (i: number) => void;
-  paused: boolean;
-  reduceMotion: boolean | null;
-  onTogglePlay: () => void;
-  onNext: () => void;
-  onPrev: () => void;
-}) {
-  return (
-    <div className="pointer-events-none mx-auto flex w-full max-w-[1232px] flex-1 flex-col px-5 pb-5 pt-[112px] sm:px-8 sm:pb-8">
-      <div className="grid flex-1 content-end items-end gap-7 pb-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12 lg:pb-12">
-        <HeroCopy slides={slides} active={active} mounted={mounted} />
-        {slide.stat && <HeroStat slide={slide} active={active} />}
+            </motion.div>
+          </motion.div>
+        </AnimatePresence>
       </div>
 
-      <HeroNavigation
-        slides={slides}
-        active={active}
-        goTo={goTo}
-        paused={paused}
-        reduceMotion={reduceMotion}
-        onTogglePlay={onTogglePlay}
-        onNext={onNext}
-        onPrev={onPrev}
-      />
-    </div>
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-0 bg-[#031A0F]/50" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#031A0F]/90 via-[#031A0F]/65 to-[#031A0F]/40 lg:via-[#031A0F]/55 lg:to-[#031A0F]/15" />
+        <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#031A0F]/95 via-[#031A0F]/45 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#031A0F]/60 to-transparent" />
+      </div>
+    </>
   );
 }
 
-function HeroCopy({
-  slides,
-  active,
-  mounted,
-}: {
-  slides: Slide[];
-  active: number;
-  mounted: boolean;
-}) {
+function SlideCopy({ active }: { active: number }) {
   return (
     <div className="grid min-w-0">
       {slides.map((s, i) => {
@@ -309,49 +284,43 @@ function HeroCopy({
           <div
             key={s.tab}
             aria-hidden={!on}
-            className={`col-start-1 row-start-1 self-end ${on ? "visible" : "invisible delay-300 [transition-property:visibility]"}`}
+            className={`col-start-1 row-start-1 self-start ${
+              on
+                ? "visible"
+                : "invisible delay-300 [transition-property:visibility]"
+            }`}
           >
-            <motion.div
-              {...fadeUpMount(0.15, 32)}
-              animate={{ opacity: mounted ? 1 : 0, y: mounted ? 0 : 32 }}
-            >
-              <WordReveal
-                as="h1"
-                text={s.title}
-                show={on && mounted}
-                animationKey={`${s.tab}-${active}`}
-                className="max-w-[14ch] font-heading text-[clamp(2.6rem,min(7.6vw,11vh),6.25rem)] font-bold leading-[0.98] tracking-[-0.04em] [text-wrap:balance]"
-              />
-            </motion.div>
+            <WordReveal
+              as="h1"
+              text={s.title}
+              show={on}
+              animationKey={`${s.tab}-${active}`}
+              className="max-w-[16ch] font-heading text-[clamp(2.5rem,min(5.6vw,10vh),5.25rem)] font-bold leading-[1.02] tracking-[-0.035em] [text-wrap:balance]"
+            />
 
             <motion.div
-              initial={false}
-              animate={{
-                opacity: on && mounted ? 1 : 0,
-                y: on && mounted ? 0 : 24,
+              variants={{
+                hidden: { opacity: 0, y: 24 },
+                show: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.7, delay: 0.5, ease: EASE },
+                },
               }}
-              transition={{
-                duration: on ? 0.7 : 0.25,
-                delay: on ? 0.55 : 0,
-                ease: EASE,
-              }}
+              initial="hidden"
+              animate={on ? "show" : "hidden"}
             >
-              <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-white/90 sm:text-lg">
+              <p className="mt-6 max-w-[50ch] text-base leading-relaxed text-white/90 sm:text-lg">
                 {s.description}
               </p>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <ActionButton
-                  href={s.cta.href}
-                  tabIndex={on ? 0 : -1}
-                  className="pointer-events-auto"
-                >
-                  {s.cta.label}
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <ActionButton href="/projects" tabIndex={on ? 0 : -1}>
+                  Our projects
                 </ActionButton>
                 <SecondaryButton
                   href="/about-us"
                   tabIndex={on ? 0 : -1}
                   tone="dark"
-                  className="pointer-events-auto"
                 >
                   About us
                 </SecondaryButton>
@@ -364,178 +333,84 @@ function HeroCopy({
   );
 }
 
-function HeroStat({ slide, active }: { slide: Slide; active: number }) {
-  if (!slide.stat) return null;
-  return (
-    <motion.div {...fadeUpMount(0.5, 20)}>
-      <motion.div
-        animate={{
-          borderRadius:
-            active % 2 ? "12px 56px 12px 56px" : "56px 12px 56px 12px",
-        }}
-        style={{ borderRadius: "56px 12px 56px 12px" }}
-        transition={{ duration: 1.1, ease: EASE }}
-        className="pointer-events-auto justify-self-start border border-white/25 bg-white/10 px-6 py-4 backdrop-blur-xl lg:w-[230px] lg:px-7 lg:py-8"
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={active}
-            initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: -20, filter: "blur(8px)" }}
-            transition={{ duration: 0.3, ease: EASE }}
-            className="flex items-center gap-4 lg:block"
-          >
-            <CountUp
-              to={slide.stat.value}
-              prefix={slide.stat.prefix}
-              suffix={slide.stat.suffix}
-              className="block font-heading text-4xl font-bold leading-none tracking-tight text-[#C9F26B] tabular-nums lg:text-7xl"
-            />
-            <span className="block max-w-[16ch] text-sm font-semibold leading-snug text-white lg:mt-3 lg:text-base">
-              {slide.stat.label}
-            </span>
-          </motion.div>
-        </AnimatePresence>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-function HeroNavigation({
-  slides,
+function Controls({
   active,
-  goTo,
-  paused,
-  reduceMotion,
-  onTogglePlay,
-  onNext,
+  progress,
+  userPaused,
+  onSelect,
   onPrev,
+  onNext,
+  onTogglePlay,
 }: {
-  slides: Slide[];
   active: number;
-  goTo: (i: number) => void;
-  paused: boolean;
-  reduceMotion: boolean | null;
-  onTogglePlay: () => void;
-  onNext: () => void;
+  progress: MotionValue<number>;
+  userPaused: boolean;
+  onSelect: (i: number) => void;
   onPrev: () => void;
+  onNext: () => void;
+  onTogglePlay: () => void;
 }) {
+  const pct = useTransform(progress, (v) => `${v * 100}%`);
+
   return (
-    <motion.div
-      {...fadeUpMount(0.65, 20)}
-      className="pointer-events-auto flex items-end gap-3 border-t border-white/20 pt-5 lg:gap-6"
-    >
-      <ul className="grid flex-1 grid-cols-5 gap-1.5 sm:gap-3">
-        {slides.map((s, i) => (
-          <li key={s.tab} className="min-w-0">
-            <Thumb
-              slide={s}
-              index={i}
-              on={i === active}
-              onClick={() => goTo(i)}
-            />
-          </li>
-        ))}
+    <div className="flex flex-col items-center gap-4 border-t border-white/15 pt-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+      <ul className="flex w-full max-w-[320px] items-center gap-1.5 sm:gap-2 lg:max-w-[300px] lg:flex-1">
+        {slides.map((s, i) => {
+          const on = i === active;
+          return (
+            <li
+              key={s.tab}
+              className={`min-w-0 transition-[flex-grow] duration-500 ease-out ${
+                on ? "flex-[2_1_0%]" : "flex-[1_1_0%]"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => onSelect(i)}
+                aria-label={`Show slide ${i + 1} of ${slides.length}: ${s.tab}`}
+                aria-current={on ? "true" : undefined}
+                className={`group flex min-h-[44px] w-full cursor-pointer items-center rounded-xl sm:min-h-[48px] ${focusRing}`}
+              >
+                <span aria-hidden className="relative block w-full">
+                  <span className="block h-1 w-full overflow-hidden rounded-full bg-white/20 transition-colors duration-300 group-hover:bg-white/35 sm:h-1.5">
+                    {i < active && (
+                      <span className="block h-full w-full rounded-full bg-[#C9F26B]" />
+                    )}
+                    {on && (
+                      <motion.span
+                        className="block h-full rounded-full bg-gradient-to-r from-[#B5E04F] to-[#DFFB9A]"
+                        style={{ width: pct }}
+                      />
+                    )}
+                  </span>
+                  {on && (
+                    <motion.span
+                      className="absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_2px_rgba(201,242,107,0.35),0_0_10px_rgba(201,242,107,0.8)] sm:h-2.5 sm:w-2.5"
+                      style={{ left: pct }}
+                    />
+                  )}
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
 
-      <div className="flex shrink-0 gap-2">
-        <RoundButton
-          label="Previous slide"
-          onClick={onPrev}
-          className="hidden md:grid"
-        >
+      <div className="flex shrink-0 items-center gap-2">
+        <RoundButton label="Previous slide" onClick={onPrev}>
           <path d="M15 5l-7 7 7 7" />
         </RoundButton>
-        {!reduceMotion && (
-          <RoundButton
-            label={paused ? "Play slideshow" : "Pause slideshow"}
-            onClick={onTogglePlay}
-          >
-            <path d={paused ? "M8 5l11 7-11 7z" : "M9 5v14M15 5v14"} />
-          </RoundButton>
-        )}
         <RoundButton
-          label="Next slide"
-          onClick={onNext}
-          className="hidden md:grid"
+          label={userPaused ? "Play slideshow" : "Pause slideshow"}
+          onClick={onTogglePlay}
         >
+          <path d={userPaused ? "M8 5l11 7-11 7z" : "M9 5v14M15 5v14"} />
+        </RoundButton>
+        <RoundButton label="Next slide" onClick={onNext}>
           <path d="M9 5l7 7-7 7" />
         </RoundButton>
       </div>
-    </motion.div>
-  );
-}
-
-function Thumb({
-  slide,
-  index,
-  on,
-  onClick,
-}: {
-  slide: Slide;
-  index: number;
-  on: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`Show slide ${index + 1}: ${slide.tab}`}
-      aria-current={on ? "true" : undefined}
-      className={`group flex min-h-[48px] w-full cursor-pointer flex-col justify-end gap-3 rounded-xl text-left ${focusRing}`}
-    >
-      <span className="flex items-center gap-3">
-        <span
-          aria-hidden
-          className={`relative hidden h-14 w-14 shrink-0 overflow-hidden border-2 transition-all duration-700 ease-out xl:block ${
-            on
-              ? "-translate-y-1 rounded-[50%_8px_50%_8px] border-[#C9F26B]"
-              : "translate-y-0 rounded-[50%_50%_50%_8px] border-white/30 group-hover:-translate-y-1 group-hover:border-white/60"
-          }`}
-        >
-          <Image
-            src={slide.image}
-            alt=""
-            fill
-            sizes="56px"
-            className="object-cover"
-          />
-        </span>
-        <span className="min-w-0">
-          <span
-            className={`block font-heading text-sm font-bold tabular-nums transition-colors duration-500 ease-out ${
-              on ? "text-[#C9F26B]" : "text-white/70 group-hover:text-white"
-            }`}
-          >
-            {pad(index + 1)}
-          </span>
-          <span
-            className={`hidden truncate text-[13px] font-semibold transition-colors duration-500 ease-out lg:block ${
-              on ? "text-white" : "text-white/75 group-hover:text-white"
-            }`}
-          >
-            {slide.tab}
-          </span>
-        </span>
-      </span>
-
-      <span
-        className="relative block h-1 w-full overflow-hidden rounded-full bg-white/25"
-        aria-hidden
-      >
-        {on && (
-          <motion.span
-            key={`bar-${index}-${on}`}
-            className="absolute inset-y-0 left-0 rounded-full bg-[#C9F26B]"
-            initial={{ width: "0%" }}
-            animate={{ width: "100%" }}
-            transition={{ duration: AUTOPLAY_S, ease: "linear" }}
-          />
-        )}
-      </span>
-    </button>
+    </div>
   );
 }
 
@@ -555,11 +430,11 @@ function RoundButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={`${className} h-12 w-12 cursor-pointer place-items-center rounded-[50%_50%_50%_8px] border border-white/35 bg-white/10 text-white backdrop-blur-md transition-[border-radius,background-color,color] duration-500 hover:rounded-[50%_8px_50%_50%] hover:bg-[#C9F26B] hover:text-[#062B1A] ${focusRing}`}
+      className={`${className} h-10 w-10 cursor-pointer place-items-center rounded-[50%_50%_50%_8px] border border-white/35 bg-white/10 text-white backdrop-blur-md transition-[border-radius,background-color,color] duration-500 hover:rounded-[50%_8px_50%_50%] hover:bg-[#C9F26B] hover:text-[#062B1A] sm:h-12 sm:w-12 ${focusRing}`}
     >
       <svg
         viewBox="0 0 24 24"
-        className="h-5 w-5"
+        className="h-4 w-4 sm:h-5 sm:w-5"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
@@ -570,5 +445,120 @@ function RoundButton({
         {children}
       </svg>
     </button>
+  );
+}
+
+function PhotoFrame({
+  active,
+  reduceMotion,
+  onNext,
+  onPrev,
+}: {
+  active: number;
+  reduceMotion: boolean;
+  onNext: () => void;
+  onPrev: () => void;
+}) {
+  const slide = slides[active];
+  const shape = SHAPES[active % SHAPES.length];
+
+  return (
+    <div className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
+      <div
+        aria-hidden
+        className={`absolute inset-0 translate-x-3 translate-y-3 border-2 border-[#C9F26B]/45 sm:translate-x-5 sm:translate-y-5 ${shape} ${SHAPE_MORPH}`}
+      />
+
+      <motion.div
+        drag="x"
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.15}
+        onDragEnd={(_, info) => {
+          if (info.offset.x < -60) onNext();
+          else if (info.offset.x > 60) onPrev();
+        }}
+        className={`relative aspect-[4/3] w-full cursor-grab overflow-hidden bg-[#0D4A2B] shadow-[0_30px_80px_-24px_rgba(0,0,0,0.7)] ring-1 ring-white/25 active:cursor-grabbing sm:aspect-[16/11] lg:aspect-auto lg:h-[min(640px,70svh)] ${shape} ${SHAPE_MORPH}`}
+      >
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={active}
+            className="absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 1.1, ease: "easeInOut" }}
+          >
+            <motion.div
+              className="absolute inset-0"
+              initial={{ scale: reduceMotion ? 1 : 1.1 }}
+              animate={{ scale: 1 }}
+              transition={{
+                duration: reduceMotion ? 0 : AUTOPLAY_MS / 1000 + 1.1,
+                ease: "linear",
+              }}
+            >
+              <Image
+                src={slide.image}
+                alt={slide.alt}
+                fill
+                priority={active === 0}
+                draggable={false}
+                sizes="(min-width: 1024px) 560px, 100vw"
+                className="select-none object-cover"
+                style={{ objectPosition: slide.focus ?? "center" }}
+              />
+            </motion.div>
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
+
+      <StatChip slide={slide} active={active} />
+    </div>
+  );
+}
+
+function StatChip({ slide, active }: { slide: Slide; active: number }) {
+  const stat = slide.stat;
+  if (!stat) return null;
+
+  const text = `${stat.prefix ?? ""}${stat.value.toLocaleString("en-US")}${stat.suffix ?? ""}`;
+  const size =
+    text.length <= 5
+      ? "text-4xl lg:text-6xl"
+      : text.length <= 7
+        ? "text-3xl lg:text-5xl"
+        : "text-3xl lg:text-4xl";
+
+  return (
+    <motion.div
+      animate={{
+        borderRadius:
+          active % 2 ? "12px 44px 12px 44px" : "44px 12px 44px 12px",
+      }}
+      style={{ borderRadius: "44px 12px 44px 12px" }}
+      transition={{ duration: 1.1, ease: EASE }}
+      className="absolute bottom-3 left-3 z-10 w-fit max-w-[calc(100%-1.5rem)] border border-white/40 bg-white/25 px-5 py-3.5 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.65)] backdrop-blur-2xl sm:bottom-5 sm:left-5 lg:-left-12 lg:bottom-14 lg:px-8 lg:py-6"
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={active}
+          initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, y: -16, filter: "blur(8px)" }}
+          transition={{ duration: 0.3, ease: EASE }}
+          className="flex items-center gap-3 lg:block"
+        >
+          <CountUp
+            to={stat.value}
+            prefix={stat.prefix}
+            suffix={stat.suffix}
+            className={`block shrink-0 whitespace-nowrap font-heading font-bold leading-none tracking-tight text-[#C9F26B] tabular-nums ${size}`}
+          />
+          <span className="block min-w-0 max-w-[16ch] text-sm font-semibold leading-snug text-white lg:mt-3 lg:text-base">
+            {stat.label}
+          </span>
+        </motion.div>
+      </AnimatePresence>
+    </motion.div>
   );
 }

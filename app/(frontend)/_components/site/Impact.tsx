@@ -15,6 +15,7 @@ import WordReveal from "../ui/WordReveal";
 import { Container } from "../ui/Container";
 import { Section } from "../ui/Section";
 import { fadeUp, EASE } from "@/lib/motion";
+import { SectionHeading } from "../ui/SectionHeading";
 
 const STATS = [
   {
@@ -98,59 +99,14 @@ export default function Impact() {
       </svg>
 
       <Container>
-        <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
-          <div>
-            <motion.p
-              {...fadeUp}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="mb-4 flex items-center gap-2.5 text-sm font-semibold text-primary"
-            >
-              <span
-                aria-hidden
-                className="h-2.5 w-2.5 rotate-45 rounded-[50%_50%_50%_2px] bg-primary"
-              />
-              Our Impact
-            </motion.p>
-
-            <motion.div
-              ref={headingRef}
-              {...fadeUp}
-              transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
-              id="impact-heading"
-              className="space-y-1 sm:space-y-2"
-            >
-              <WordReveal
-                as="h2"
-                text="Making a Lasting"
-                show={headingInView}
-                animationKey="impact-l1"
-                direction="right"
-                staggerMs={45}
-                className="font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-night [text-wrap:balance]"
-              />
-              <WordReveal
-                as="h2"
-                text="Difference"
-                show={headingInView}
-                animationKey="impact-l2"
-                direction="left"
-                delayMs={140}
-                staggerMs={45}
-                className="font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-primary [text-wrap:balance]"
-              />
-            </motion.div>
-          </div>
-
-          <motion.p
-            {...fadeUp}
-            transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
-            className="max-w-[52ch] text-[15px] leading-[1.75] text-body sm:text-base"
-          >
-            Since 1994, TOYMU has worked alongside marginalized communities in
-            the Chittagong Hill Tracts to improve lives, strengthen resilience
-            and promote sustainable development.
-          </motion.p>
-        </div>
+        <SectionHeading
+          id="impact-heading"
+          eyebrow="Our Impact"
+          lineOne="Making a Lasting"
+          lineTwo="Difference"
+          description="Since 1994, TOYMU has worked alongside marginalized communities in the Chittagong Hill Tracts to improve lives, strengthen resilience and promote sustainable development."
+          animationKey="impact"
+        />
 
         <div className="mt-14 grid gap-10 sm:mt-16 lg:mt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
           <motion.figure

@@ -5,42 +5,89 @@ export type NavItem = {
 };
 
 export const navItems: NavItem[] = [
-  { label: "Home", href: "/" },
+  {
+    label: "Home",
+    href: "/",
+  },
   {
     label: "About Us",
+    href: "/about-us",
     children: [
-      { label: "Organization Overview", href: "/about/overview" },
-      { label: "Vision & Mission", href: "/about/vision-mission" },
-      { label: "Objectives & Core Values", href: "/about/objectives" },
-      { label: "Management & Structure", href: "/about/management" },
-      { label: "Legal Status", href: "/about/legal-status" },
-      { label: "Partners & Donors", href: "/about/partners" },
+      {
+        label: "Organization Overview",
+        href: "/about-us#overview",
+      },
+      {
+        label: "Vision & Mission",
+        href: "/about-us#vision-mission",
+      },
+      {
+        label: "Objectives & Core Values",
+        href: "/about-us#objectives-values",
+      },
+      {
+        label: "Management & Structure",
+        href: "/about-us#management",
+      },
+      {
+        label: "Legal Status",
+        href: "/about-us#legal-status",
+      },
+      {
+        label: "Partners & Donors",
+        href: "/about-us#partners",
+      },
     ],
   },
   {
     label: "Our Work",
+    href: "/our-work",
     children: [
-      { label: "Working Sectors", href: "/work/sectors" },
-      { label: "Working Areas", href: "/work/areas" },
-      { label: "Target Groups", href: "/work/target-groups" },
-      { label: "Community Coverage", href: "/work/coverage" },
-      { label: "Our Impact", href: "/work/impact" },
+      {
+        label: "Working Sectors",
+        href: "/our-work#working-sectors",
+      },
+      {
+        label: "Working Areas",
+        href: "/our-work#working-areas",
+      },
+      {
+        label: "Target Groups",
+        href: "/our-work#target-groups",
+      },
+      {
+        label: "Community Coverage",
+        href: "/our-work#community-coverage",
+      },
+      {
+        label: "Our Impact",
+        href: "/our-work#impact",
+      },
     ],
   },
   {
     label: "Projects",
-    children: [
-      { label: "Ongoing Projects", href: "/projects/ongoing" },
-      { label: "Completed Projects", href: "/projects/completed" },
-    ],
+    href: "/our-project",
   },
   {
     label: "Resources",
     children: [
-      { label: "Policies & Guidelines", href: "/resources/policies" },
-      { label: "Reports & Publications", href: "/resources/publications" },
-      { label: "News & Updates", href: "/resources/news" },
-      { label: "Photo Gallery", href: "/resources/gallery" },
+      {
+        label: "Policies & Guidelines",
+        href: "/resources/policies",
+      },
+      {
+        label: "Reports & Publications",
+        href: "/resources/publications",
+      },
+      {
+        label: "News & Updates",
+        href: "/resources/news",
+      },
+      {
+        label: "Photo Gallery",
+        href: "/resources/gallery",
+      },
     ],
   },
 ];

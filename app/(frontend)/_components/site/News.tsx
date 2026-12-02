@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import { FiArrowRight } from "react-icons/fi";
+import { motion } from "framer-motion";
+import { FiArrowRight, FiCalendar } from "react-icons/fi";
 import { ActionButton } from "../ui/Buttons";
-import WordReveal from "../ui/WordReveal";
 import { Container } from "../ui/Container";
 import { Section } from "../ui/Section";
+import { SectionHeading } from "../ui/SectionHeading";
 import { fadeUp, EASE } from "@/lib/motion";
 
 const NEWS = [
@@ -50,9 +49,6 @@ const NEWS = [
 const EASE_CLASS = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
 export default function News() {
-  const headingRef = useRef<HTMLDivElement>(null);
-  const headingInView = useInView(headingRef, { once: true, amount: 0.3 });
-
   return (
     <Section
       id="news"
@@ -95,59 +91,15 @@ export default function News() {
       </svg>
 
       <Container>
-        <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
-          <div>
-            <motion.p
-              {...fadeUp}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="mb-4 flex items-center gap-2.5 text-sm font-semibold text-sprout"
-            >
-              <span
-                aria-hidden
-                className="h-2.5 w-2.5 rotate-45 rounded-[50%_50%_50%_2px] bg-sprout"
-              />
-              Latest Updates
-            </motion.p>
-
-            <motion.div
-              ref={headingRef}
-              {...fadeUp}
-              transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
-              id="news-heading"
-              className="space-y-1 sm:space-y-2"
-            >
-              <WordReveal
-                as="h2"
-                text="Stories of Change"
-                show={headingInView}
-                animationKey="news-l1"
-                direction="right"
-                staggerMs={45}
-                className="font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-white [text-wrap:balance]"
-              />
-              <WordReveal
-                as="h2"
-                text="and Progress"
-                show={headingInView}
-                animationKey="news-l2"
-                direction="left"
-                delayMs={140}
-                staggerMs={45}
-                className="font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-sprout [text-wrap:balance]"
-              />
-            </motion.div>
-          </div>
-
-          <motion.p
-            {...fadeUp}
-            transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
-            className="max-w-[52ch] text-[15px] leading-[1.75] text-white/75 sm:text-base"
-          >
-            Stay informed about TOYMU&apos;s latest activities, community
-            initiatives, project milestones and organizational developments
-            across the Chittagong Hill Tracts.
-          </motion.p>
-        </div>
+        <SectionHeading
+          id="news-heading"
+          eyebrow="Latest Updates"
+          lineOne="Stories of Change"
+          lineTwo="and Progress"
+          description="Stay informed about TOYMU's latest activities, community initiatives, project milestones and organizational developments across the Chittagong Hill Tracts."
+          animationKey="news"
+          theme="sprout"
+        />
 
         <ul
           role="list"
@@ -160,50 +112,7 @@ export default function News() {
               transition={{ duration: 0.7, delay: index * 0.12, ease: EASE }}
               className="group relative"
             >
-              <Link
-                href={`/news/${item.id}`}
-                className={`relative flex h-full flex-col overflow-hidden rounded-[20px_20px_20px_6px] border border-white/10 bg-white/[0.03] outline-none transition-all duration-500 ${EASE_CLASS} hover:border-sprout/40 hover:bg-white/[0.05] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sprout`}
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0D4A2B]">
-                  <Image
-                    src={item.image}
-                    alt={item.alt}
-                    fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className={`object-cover transition-transform duration-700 ${EASE_CLASS} group-hover:scale-105`}
-                  />
-
-                  <span
-                    className={`pointer-events-none absolute inset-y-0 left-0 flex w-9 -translate-x-full items-center justify-center bg-sprout text-night transition-transform duration-500 ${EASE_CLASS} group-hover:translate-x-0`}
-                  >
-                    <span className="rotate-180 text-[9px] font-bold uppercase tracking-[0.16em] [writing-mode:vertical-rl]">
-                      {item.category}
-                    </span>
-                  </span>
-
-                  <span className="absolute right-3 top-3 rounded-full bg-night/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
-                    {item.date}
-                  </span>
-                </div>
-
-                <div className="flex flex-1 flex-col p-4 sm:p-5">
-                  <h3 className="font-heading text-[15px] font-bold leading-snug tracking-[-0.01em] text-white sm:text-base">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-white/60 sm:text-[13px]">
-                    {item.excerpt}
-                  </p>
-
-                  <span
-                    className={`mt-auto inline-flex items-center gap-1.5 pt-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-sprout transition-colors duration-300 ${EASE_CLASS} group-hover:text-white`}
-                  >
-                    Read
-                    <FiArrowRight
-                      className={`h-3.5 w-3.5 transition-transform duration-300 ${EASE_CLASS} group-hover:translate-x-1`}
-                    />
-                  </span>
-                </div>
-              </Link>
+              <NewsCard item={item} />
             </motion.li>
           ))}
         </ul>
@@ -226,5 +135,64 @@ export default function News() {
         </motion.div>
       </Container>
     </Section>
+  );
+}
+
+function NewsCard({
+  item,
+}: {
+  item: {
+    id: string;
+    image: string;
+    alt: string;
+    category: string;
+    date: string;
+    title: string;
+    excerpt: string;
+  };
+}) {
+  return (
+    <article className="group/card flex h-full flex-col overflow-hidden rounded-[24px_24px_24px_8px] border border-white/10 bg-white/[0.03] transition-colors duration-300 hover:border-sprout/50">
+      <Link
+        href={`/news/${item.id}`}
+        tabIndex={-1}
+        aria-hidden
+        className="relative block aspect-[4/3] overflow-hidden"
+      >
+        <Image
+          src={item.image}
+          alt={item.alt}
+          fill
+          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+          className="object-cover transition-transform duration-[900ms] ease-out group-hover/card:scale-105"
+        />
+        <span className="absolute left-4 top-4 rounded-full bg-night px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white">
+          {item.category}
+        </span>
+      </Link>
+
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+          <FiCalendar aria-hidden className="text-sprout" />
+          <span>{item.date}</span>
+        </span>
+        <h3 className="mt-3 font-heading text-lg font-bold leading-snug text-white [text-wrap:balance]">
+          {item.title}
+        </h3>
+        <p className="mt-2 line-clamp-3 text-[14px] leading-relaxed text-white/60">
+          {item.excerpt}
+        </p>
+        <Link
+          href={`/news/${item.id}`}
+          className="mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-sprout"
+        >
+          Read More
+          <FiArrowRight
+            aria-hidden
+            className="transition-transform duration-300 group-hover/card:translate-x-1"
+          />
+        </Link>
+      </div>
+    </article>
   );
 }

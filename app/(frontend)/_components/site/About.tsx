@@ -155,9 +155,14 @@ export default function About() {
           <motion.p
             {...fadeUp}
             transition={{ duration: 0.5 }}
-            className="mb-4 text-sm font-semibold text-primary"
+            className="mb-4 flex items-center gap-3 text-sm font-semibold text-primary"
           >
+            <span
+              aria-hidden
+              className="h-2.5 w-2.5 shrink-0 rounded-[50%_0] bg-primary"
+            />
             About the foundation
+            <span aria-hidden className="h-px w-12 bg-primary/40" />
           </motion.p>
 
           <motion.div

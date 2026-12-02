@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion } from "framer-motion";
 import { FiArrowRight } from "react-icons/fi";
 import { ActionButton } from "../ui/Buttons";
-import WordReveal from "../ui/WordReveal";
 import { Container } from "../ui/Container";
 import { Section } from "../ui/Section";
+import { SectionHeading } from "../ui/SectionHeading";
 import { fadeUp, EASE } from "@/lib/motion";
 
 const PROJECTS = [
@@ -66,9 +65,6 @@ const PROJECTS = [
 const EASE_CLASS = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
 export default function Projects() {
-  const headingRef = useRef<HTMLDivElement>(null);
-  const headingInView = useInView(headingRef, { once: true, amount: 0.3 });
-
   return (
     <Section id="projects" labelledBy="projects-heading">
       <svg
@@ -139,59 +135,14 @@ export default function Projects() {
       </svg>
 
       <Container>
-        <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
-          <div>
-            <motion.p
-              {...fadeUp}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="mb-4 flex items-center gap-2.5 text-sm font-semibold text-primary"
-            >
-              <span
-                aria-hidden
-                className="h-2.5 w-2.5 rotate-45 rounded-[50%_50%_50%_2px] bg-primary"
-              />
-              Our Projects
-            </motion.p>
-
-            <motion.div
-              ref={headingRef}
-              {...fadeUp}
-              transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
-              id="projects-heading"
-              className="space-y-1 sm:space-y-2"
-            >
-              <WordReveal
-                as="h2"
-                text="Turning Commitment"
-                show={headingInView}
-                animationKey="projects-l1"
-                direction="right"
-                staggerMs={45}
-                className="font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-night [text-wrap:balance]"
-              />
-              <WordReveal
-                as="h2"
-                text="into Action"
-                show={headingInView}
-                animationKey="projects-l2"
-                direction="left"
-                delayMs={140}
-                staggerMs={45}
-                className="font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-primary [text-wrap:balance]"
-              />
-            </motion.div>
-          </div>
-
-          <motion.p
-            {...fadeUp}
-            transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
-            className="max-w-[52ch] text-[15px] leading-[1.75] text-body sm:text-base"
-          >
-            Explore TOYMU&apos;s development initiatives that strengthen
-            community resilience, protect natural resources and improve the
-            lives of marginalized communities across the Chittagong Hill Tracts.
-          </motion.p>
-        </div>
+        <SectionHeading
+          id="projects-heading"
+          eyebrow="Our Projects"
+          lineOne="Turning Commitment"
+          lineTwo="into Action"
+          description="Explore TOYMU's development initiatives that strengthen community resilience, protect natural resources and improve the lives of marginalized communities across the Chittagong Hill Tracts."
+          animationKey="projects"
+        />
 
         <ul role="list" className="mt-14 sm:mt-16 lg:mt-20">
           {PROJECTS.map((project, index) => (

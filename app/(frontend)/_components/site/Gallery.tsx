@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion } from "framer-motion";
 import { ActionButton } from "../ui/Buttons";
-import WordReveal from "../ui/WordReveal";
+import { Container } from "../ui/Container";
+import { SectionHeading } from "../ui/SectionHeading";
 
 type Item = {
   id: string;
@@ -105,17 +105,12 @@ const fadeUp = {
 };
 
 export default function Gallery() {
-  const headingRef = useRef<HTMLDivElement>(null);
-  const headingInView = useInView(headingRef, { once: true, amount: 0.3 });
-
   return (
     <section
       id="gallery"
       aria-labelledby="gallery-heading"
       className="relative isolate overflow-hidden bg-night py-20 text-white sm:py-28 lg:py-36"
     >
-      {/* Camera aperture shape at top-right */}
-      {/* Camera film reel shape at top-right */}
       <svg
         aria-hidden
         viewBox="0 0 600 600"
@@ -127,16 +122,10 @@ export default function Gallery() {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          {/* Reel outer rim */}
           <circle cx="280" cy="280" r="180" strokeWidth="2" />
-          {/* Reel mid-ring */}
           <circle cx="280" cy="280" r="130" strokeWidth="1.2" />
-          {/* Reel inner hub */}
           <circle cx="280" cy="280" r="45" strokeWidth="1.6" />
-          {/* Hub center dot */}
           <circle cx="280" cy="280" r="10" strokeWidth="1.4" />
-
-          {/* Spokes radiating from hub — 6 spokes */}
           {[0, 60, 120, 180, 240, 300].map((deg) => (
             <line
               key={deg}
@@ -149,7 +138,6 @@ export default function Gallery() {
               style={{ display: "none" }}
             />
           ))}
-          {/* Explicit 6 spokes for clarity */}
           <line x1="280" y1="235" x2="280" y2="150" strokeWidth="1.2" />
           <line x1="280" y1="325" x2="280" y2="410" strokeWidth="1.2" />
           <line x1="235" y1="280" x2="150" y2="280" strokeWidth="1.2" />
@@ -158,8 +146,6 @@ export default function Gallery() {
           <line x1="312" y1="312" x2="372" y2="372" strokeWidth="1.2" />
           <line x1="312" y1="248" x2="372" y2="188" strokeWidth="1.2" />
           <line x1="248" y1="312" x2="188" y2="372" strokeWidth="1.2" />
-
-          {/* Perforations around the outer rim — 16 small squares */}
           {Array.from({ length: 16 }).map((_, i) => {
             const angle = (i * 360) / 16;
             const rad = (angle * Math.PI) / 180;
@@ -178,14 +164,10 @@ export default function Gallery() {
               />
             );
           })}
-
-          {/* Film strip tail unrolling to bottom-right */}
           <path
             d="M440 380 C470 420, 490 460, 500 510 C470 520, 430 520, 400 510 C400 480, 410 440, 430 410"
             strokeWidth="1.4"
           />
-
-          {/* Two perforations visible on the tail */}
           <rect
             x="455"
             y="430"
@@ -206,63 +188,18 @@ export default function Gallery() {
           />
         </g>
       </svg>
-      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-10">
-        {/* ─── Header ─────────────────────────────────────── */}
-        <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
-          <div>
-            <motion.p
-              {...fadeUp}
-              transition={{ duration: 0.5 }}
-              className="mb-4 flex items-center gap-2.5 text-sm font-semibold text-sprout"
-            >
-              <span
-                aria-hidden
-                className="h-2.5 w-2.5 rotate-45 rounded-[50%_50%_50%_2px] bg-sprout"
-              />
-              Our Gallery
-            </motion.p>
 
-            <motion.div
-              ref={headingRef}
-              {...fadeUp}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              id="gallery-heading"
-              className="space-y-1 sm:space-y-2"
-            >
-              <WordReveal
-                as="h2"
-                text="Moments That Tell"
-                show={headingInView}
-                animationKey="gallery-l1"
-                direction="right"
-                staggerMs={45}
-                className="font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-white [text-wrap:balance]"
-              />
-              <WordReveal
-                as="h2"
-                text="Our Story"
-                show={headingInView}
-                animationKey="gallery-l2"
-                direction="left"
-                delayMs={140}
-                staggerMs={45}
-                className="font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-sprout [text-wrap:balance]"
-              />
-            </motion.div>
-          </div>
+      <Container>
+        <SectionHeading
+          id="gallery-heading"
+          eyebrow="Our Gallery"
+          lineOne="Moments That Tell"
+          lineTwo="Our Story"
+          description="Explore moments from TOYMU's community initiatives, environmental conservation efforts, educational programs and development activities across the Chittagong Hill Tracts."
+          animationKey="gallery"
+          theme="sprout"
+        />
 
-          <motion.p
-            {...fadeUp}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="max-w-[52ch] text-[15px] leading-[1.75] text-white/75 sm:text-base"
-          >
-            Explore moments from TOYMU&apos;s community initiatives,
-            environmental conservation efforts, educational programs and
-            development activities across the Chittagong Hill Tracts.
-          </motion.p>
-        </div>
-
-        {/* ─── Ridge collage ──────────────────────────────── */}
         <div className="mx-auto mt-14 columns-2 gap-2 sm:mt-16 sm:flex sm:max-w-[1100px] sm:items-start sm:gap-4 sm:[columns:auto] lg:mt-20 lg:gap-5">
           {COLUMNS.map((column, c) => (
             <div
@@ -292,13 +229,11 @@ export default function Gallery() {
                       className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
 
-                    {/* Bottom gradient overlay on hover */}
                     <div
                       aria-hidden
                       className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night/70 via-transparent to-transparent opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100"
                     />
 
-                    {/* "View" indicator on hover */}
                     <span
                       aria-hidden
                       className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100"
@@ -325,7 +260,6 @@ export default function Gallery() {
           ))}
         </div>
 
-        {/* ─── Button ─────────────────────────────────────── */}
         <motion.div
           {...fadeUp}
           transition={{ duration: 0.5, delay: 0.5 }}
@@ -338,7 +272,7 @@ export default function Gallery() {
             View Full Gallery
           </ActionButton>
         </motion.div>
-      </div>
+      </Container>
     </section>
   );
 }

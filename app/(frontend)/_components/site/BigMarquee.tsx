@@ -26,7 +26,7 @@ export default function BigMarquee() {
               </span>
               <span
                 aria-hidden
-                className="inline-block h-4 w-4 shrink-0 rotate-45 rounded-[50%_50%_50%_2px] bg-primary sm:h-5 sm:w-5"
+                className="inline-block h-4 w-4 shrink-0 rounded-[50%_0] bg-primary sm:h-5 sm:w-5"
               />
             </span>
           ))}

@@ -7,6 +7,7 @@ import WordReveal from "../ui/WordReveal";
 import { Container } from "../ui/Container";
 import { Section } from "../ui/Section";
 import { fadeUp, EASE } from "@/lib/motion";
+import { SectionHeading } from "../ui/SectionHeading";
 
 const PARTNERS = [
   "Asian Development Bank",
@@ -63,59 +64,14 @@ export default function Partners() {
         </svg>
 
         <Container>
-          <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
-            <div>
-              <motion.p
-                {...fadeUp}
-                transition={{ duration: 0.5, ease: EASE }}
-                className="mb-4 flex items-center gap-2.5 text-sm font-semibold text-primary"
-              >
-                <span
-                  aria-hidden
-                  className="h-2.5 w-2.5 rotate-45 rounded-[50%_50%_50%_2px] bg-primary"
-                />
-                Our Partners
-              </motion.p>
-
-              <motion.div
-                ref={headingRef}
-                {...fadeUp}
-                transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
-                id="partners-heading"
-                className="space-y-1 sm:space-y-2"
-              >
-                <WordReveal
-                  as="h2"
-                  text="Together for"
-                  show={headingInView}
-                  animationKey="partners-l1"
-                  direction="right"
-                  staggerMs={45}
-                  className="font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-night [text-wrap:balance]"
-                />
-                <WordReveal
-                  as="h2"
-                  text="Sustainable Development"
-                  show={headingInView}
-                  animationKey="partners-l2"
-                  direction="left"
-                  delayMs={140}
-                  staggerMs={45}
-                  className="font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-primary [text-wrap:balance]"
-                />
-              </motion.div>
-            </div>
-
-            <motion.p
-              {...fadeUp}
-              transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
-              className="max-w-[52ch] text-[15px] leading-[1.75] text-body sm:text-base"
-            >
-              TOYMU collaborates with national and international organizations,
-              development partners and government institutions to create lasting
-              change and improve the lives of marginalized communities.
-            </motion.p>
-          </div>
+          <SectionHeading
+            id="partners-heading"
+            eyebrow="Our Partners"
+            lineOne="Together for"
+            lineTwo="Sustainable Development"
+            description="TOYMU collaborates with national and international organizations, development partners and government institutions to create lasting change and improve the lives of marginalized communities."
+            animationKey="partners"
+          />
         </Container>
 
         <motion.div

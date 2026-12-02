@@ -17,6 +17,7 @@ type SectionHeadingProps = {
   lineTwo: string;
   description?: string;
   theme?: "primary" | "sprout";
+  accent?: "primary" | "sprout" | "white";
   animationKey: string;
   id?: string;
   delay?: number;
@@ -28,6 +29,7 @@ export function SectionHeading({
   lineTwo,
   description,
   theme = "primary",
+  accent,
   animationKey,
   id,
   delay = 0,
@@ -35,8 +37,28 @@ export function SectionHeading({
   const headingRef = useRef<HTMLDivElement>(null);
   const headingInView = useInView(headingRef, { once: true, amount: 0.3 });
 
-  const accentText = theme === "sprout" ? "text-sprout" : "text-primary";
-  const accentBg = theme === "sprout" ? "bg-sprout" : "bg-primary";
+  const isDark = theme === "sprout";
+
+  const headingColor = isDark ? "text-white" : "text-night";
+  const bodyColor = isDark ? "text-white/75" : "text-body";
+
+  const accentColor =
+    accent === "white"
+      ? "text-white"
+      : accent === "primary"
+        ? "text-primary"
+        : accent === "sprout"
+          ? "text-sprout"
+          : isDark
+            ? "text-sprout"
+            : "text-primary";
+
+  const accentBg =
+    accentColor === "text-white"
+      ? "bg-white"
+      : accentColor === "text-primary"
+        ? "bg-primary"
+        : "bg-sprout";
 
   return (
     <div
@@ -49,15 +71,15 @@ export function SectionHeading({
       <div>
         <motion.p
           {...fadeUpSection(delay)}
-          className={`mb-4 flex items-center gap-2.5 text-sm font-semibold ${accentText}`}
+          className={`mb-4 flex items-center gap-3 text-sm font-semibold ${accentColor}`}
         >
           <span
             aria-hidden
-            className={`h-2.5 w-2.5 rotate-45 rounded-[50%_50%_50%_2px] ${accentBg}`}
+            className={`h-2.5 w-2.5 shrink-0 rounded-[50%_0] ${accentBg}`}
           />
           {eyebrow}
+          <span aria-hidden className={`h-px w-12 opacity-50 ${accentBg}`} />
         </motion.p>
-
         <motion.div
           ref={headingRef}
           {...fadeUpSection(delay + 0.1)}
@@ -71,9 +93,7 @@ export function SectionHeading({
             animationKey={`${animationKey}-l1`}
             direction="right"
             staggerMs={45}
-            className={`font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] ${
-              theme === "sprout" ? "text-white" : "text-night"
-            } [text-wrap:balance]`}
+            className={`font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] ${headingColor} [text-wrap:balance]`}
           />
           <WordReveal
             as="h2"
@@ -83,7 +103,7 @@ export function SectionHeading({
             direction="left"
             delayMs={140}
             staggerMs={45}
-            className={`font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] ${accentText} [text-wrap:balance]`}
+            className={`font-heading text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.02] tracking-[-0.03em] ${accentColor} [text-wrap:balance]`}
           />
         </motion.div>
       </div>
@@ -91,9 +111,7 @@ export function SectionHeading({
       {description && (
         <motion.p
           {...fadeUpSection(delay + 0.2)}
-          className={`max-w-[52ch] text-[15px] leading-[1.75] sm:text-base ${
-            theme === "sprout" ? "text-white/75" : "text-body"
-          }`}
+          className={`max-w-[52ch] text-[15px] leading-[1.75] sm:text-base ${bodyColor}`}
         >
           {description}
         </motion.p>

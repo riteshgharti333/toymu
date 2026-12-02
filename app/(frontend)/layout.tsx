@@ -12,7 +12,7 @@ export default function FrontendLayout({
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">{children}</main>
-      <CTA />
+      {/* <CTA /> */}
       <BigMarquee />
       <Footer />
     </div>

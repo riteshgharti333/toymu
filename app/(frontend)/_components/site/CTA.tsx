@@ -69,7 +69,7 @@ export default function CTA() {
           >
             <span
               aria-hidden
-              className="h-2.5 w-2.5 rotate-45 rounded-[50%_50%_50%_2px] bg-sprout"
+              className="h-2.5 w-2.5 shrink-0 rounded-[50%_0] bg-sprout"
             />
             Get Involved
           </motion.p>
