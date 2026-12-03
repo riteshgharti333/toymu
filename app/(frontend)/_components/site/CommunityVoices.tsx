@@ -223,8 +223,8 @@ export default function CommunityVoices() {
         </Swiper>
 
         <Container>
-          <div className="mt-10 flex items-center justify-between gap-6 border-t border-night/10 pt-6 sm:mt-12">
-            <div className="voices-pagination flex gap-2" />
+          <div className="mt-10 flex flex-col gap-5 border-t border-night/10 pt-6 sm:mt-12 sm:flex-row sm:items-center sm:justify-between">
+            <div className="voices-pagination flex items-center gap-2" />
 
             <div className="flex items-center gap-3">
               <span className="font-heading text-sm font-bold tabular-nums text-body/60">
@@ -280,10 +280,12 @@ export default function CommunityVoices() {
       <style jsx global>{`
         .voices-pagination {
           display: flex;
+          align-items: center;
           gap: 0.5rem;
+          min-height: 20px;
         }
 
-        .voices-bullet {
+        .voices-pagination .voices-bullet {
           display: block;
           width: 24px;
           height: 3px;
@@ -295,13 +297,21 @@ export default function CommunityVoices() {
             background-color 400ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .voices-bullet-active {
+        .voices-pagination .voices-bullet:hover {
+          background: rgba(6, 43, 26, 0.3);
+        }
+
+        .voices-pagination .voices-bullet-active {
           width: 48px;
           background: #006b38;
         }
 
+        .voices-pagination .voices-bullet-active:hover {
+          background: #006b38;
+        }
+
         @media (prefers-reduced-motion: reduce) {
-          .voices-bullet {
+          .voices-pagination .voices-bullet {
             transition: none;
           }
         }

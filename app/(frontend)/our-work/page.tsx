@@ -1,35 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import {
-  AnimatePresence,
-  animate,
   motion,
-  useInView,
+  useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
-import { FiArrowRight, FiArrowUpRight, FiMapPin } from "react-icons/fi";
+import { FiArrowUpRight, FiMapPin } from "react-icons/fi";
 
 import { Container } from "../_components/ui/Container";
 import { Section } from "../_components/ui/Section";
 import { PageBanner } from "../_components/ui/PageBanner";
 import { SectionHeading } from "../_components/ui/SectionHeading";
+import CountUp from "../_components/ui/CountUp";
 import { fadeUp, EASE } from "@/lib/motion";
 
-/* ──────────────────────────────────────────────────────────
-   IMAGES — replace with real TOYMU field photography
-   ────────────────────────────────────────────────────────── */
 const u = (id: string, w = 1600) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 
 const IMG = {
   community: u("photo-1523240795612-9a054b0db644"),
-  kids: u("photo-1488521787991-ed7bbaae773c"),
   landscape: u("photo-1464822759023-fed622ff2c3b", 2000),
-  vision: u("photo-1470071459604-3b5ec3a7fe05"),
-  mission: u("photo-1531482615713-2afd69097998"),
   forest: u("photo-1441974231531-c6227db76b6e"),
   mountain: u("photo-1506905925346-21bda4d32df4", 2000),
   field: u("photo-1500382017468-9049fed747ef"),
@@ -40,8 +33,6 @@ const IMG = {
   children: u("photo-1503676260728-1c00da094a0b"),
   together: u("photo-1542810634-71277d95dcbb"),
 };
-
-/* ─── DATA (from the Our Work content document) ─────────── */
 
 const APPROACH = [
   {
@@ -123,22 +114,6 @@ const SECTORS = [
   },
 ];
 
-const UPAZILAS = [
-  { district: "Bandarban", upazila: "Alikadam" },
-  { district: "Bandarban", upazila: "Lama" },
-  { district: "Bandarban", upazila: "Thanchi" },
-  { district: "Bandarban", upazila: "Rowangchori" },
-  { district: "Bandarban", upazila: "Bandarban Sadar" },
-];
-
-const OFFICES = [
-  { area: "Alikadam", location: "Pan Bazar, Sadar Union" },
-  { area: "Thanchi", location: "Mariam Para, Sadar Union" },
-  { area: "Ruma", location: "Thana Para, Sadar Union" },
-  { area: "Bandarban Sadar", location: "New Gulshan, Bandarban" },
-  { area: "Rowangchori", location: "Rowangchori Bazar" },
-];
-
 const TARGET_GROUPS = [
   {
     title: "Indigenous Communities",
@@ -172,109 +147,18 @@ const TARGET_GROUPS = [
   },
 ];
 
-const COMMUNITIES = [
-  "Marma",
-  "Mro",
-  "Tripura",
-  "Bawm",
-  "Bengali",
-  "Chakma",
-  "Khumi",
-  "Tanchangya",
-  "Kheyang",
-  "Lusai",
-];
-
-const IMPACT_STATS = [
-  { to: 100000, suffix: "+", label: "People Reached", sub: "By 2025" },
-  {
-    to: 30,
-    suffix: "+",
-    label: "Years of Community Service",
-    sub: "Since 1994",
-  },
-  {
-    to: 10,
-    suffix: "",
-    label: "Development Objectives",
-    sub: "Inclusive and sustainable development",
-  },
-  {
-    to: 5,
-    suffix: "",
-    label: "Regional Offices",
-    sub: "Across Bandarban District",
-  },
-];
-
-const ACHIEVEMENTS = [
-  {
-    to: 45862,
-    name: "CHT Rural Development Project (2013–2019)",
-    unit: "beneficiaries",
-  },
-  {
-    to: 6222,
-    name: "Sustainable Agriculture and Nutrition — SAPLING",
-    unit: "beneficiaries",
-  },
-  {
-    to: 1500,
-    name: "Supporting Empowerment of Adolescents",
-    unit: "beneficiaries",
-  },
-  { to: 1864, name: "Support to Basic Education in CHT", unit: "students" },
-  { to: 350, name: "School Feeding Programme", unit: "students" },
-  { to: 147, name: "Community Empowerment Project", unit: "villages / PDCs" },
-];
-
-const PROJECTS = [
-  {
-    title:
-      "Climate Resilient Livelihoods Improvement and Watershed Management in CHT (CRLIWM-CHT)",
-    body: "Strengthening community resilience through watershed management, forest conservation, sustainable agriculture, community mobilization and water resource management.",
-    img: IMG.forest,
-    info: [
-      ["Donor", "ADB and Government of Bangladesh"],
-      ["Location", "Thanchi and Bandarban Sadar"],
-      ["Listed beneficiaries", "25,000"],
-    ],
-  },
-  {
-    title:
-      "Integrated Climate Adaptation Solutions for the Hindu Kush Himalaya Region (HI-CAS)",
-    body: "Supporting climate adaptation through springshed restoration, solar irrigation, agro-biodiversity conservation, climate-resilient livelihoods and community capacity building.",
-    img: IMG.mountain,
-    info: [
-      ["Donor", "Arannayak Foundation"],
-      ["Location", "Bandarban Sadar"],
-      ["Duration", "November 2025 – December 2028"],
-      ["Listed beneficiaries", "1,500"],
-    ],
-  },
-  {
-    title: "Toydang Hostel",
-    body: "Supporting disadvantaged students through residential facilities, food, educational materials, basic healthcare and awareness activities to improve access to education.",
-    img: IMG.education,
-    info: [
-      ["Funding", "TOYMU's Own Fund"],
-      ["Location", "Alikadam, Bandarban"],
-      ["Duration", "1999 – Ongoing"],
-      ["Listed beneficiaries", "50 students"],
-    ],
-  },
-];
-
 const reveal = (delay = 0) => ({
   ...fadeUp,
   transition: { duration: 0.7, ease: EASE, delay },
 });
 
-/* ─── SHARED BUILDING BLOCKS (same as About page) ────────── */
+const txt = (v: unknown, max: number) =>
+  typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
 
 function ParallaxImage({
   src,
   alt,
+  children,
   className = "",
   speed = 40,
   priority = false,
@@ -282,17 +166,23 @@ function ParallaxImage({
 }: {
   src: string;
   alt: string;
+  children?: React.ReactNode;
   className?: string;
   speed?: number;
   priority?: boolean;
   sizes?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const reduce = !!useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
-  const y = useTransform(scrollYProgress, [0, 1], [-speed, speed]);
+  const y = useTransform(
+    scrollYProgress,
+    [0, 1],
+    reduce ? [-speed, -speed] : [-speed, speed],
+  );
   const positioned = /\b(absolute|fixed|sticky)\b/.test(className);
 
   return (
@@ -313,38 +203,8 @@ function ParallaxImage({
           className="object-cover"
         />
       </motion.div>
+      {children}
     </div>
-  );
-}
-
-function Counter({
-  to,
-  suffix = "",
-  duration = 2.2,
-}: {
-  to: number;
-  suffix?: string;
-  duration?: number;
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-  const [val, setVal] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    const controls = animate(0, to, {
-      duration,
-      ease: "easeOut",
-      onUpdate: (v) => setVal(Math.round(v)),
-    });
-    return () => controls.stop();
-  }, [inView, to, duration]);
-
-  return (
-    <span ref={ref}>
-      {val.toLocaleString("en-US")}
-      {suffix}
-    </span>
   );
 }
 
@@ -367,8 +227,6 @@ function Eyebrow({
   );
 }
 
-/* ─── PAGE ───────────────────────────────────────────────── */
-
 const WorkPage = () => {
   return (
     <>
@@ -390,20 +248,14 @@ const WorkPage = () => {
       <AreasSection />
       <TargetGroupsSection />
       <CommunitiesSection />
-      <ImpactSection />
-      <ProjectsSection />
-      <WorkCTA />
     </>
   );
 };
 
 export default WorkPage;
 
-/* ─── 02. Our Approach — sticky photo + numbered principles ─ */
-
 function ApproachSection() {
   return (
-    // plain <section>: any overflow on an ancestor breaks position: sticky
     <section
       id="approach"
       aria-labelledby="approach-heading"
@@ -419,7 +271,6 @@ function ApproachSection() {
         />
 
         <div className="mt-12 grid items-start gap-12 lg:mt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
-          {/* Sticky photo + story */}
           <div className="lg:sticky lg:top-24">
             <motion.div {...reveal(0.1)}>
               <ParallaxImage
@@ -450,7 +301,6 @@ function ApproachSection() {
             </motion.div>
           </div>
 
-          {/* Principles */}
           <ol role="list" className="border-t border-night/10">
             {APPROACH.map((a, i) => (
               <motion.li
@@ -478,8 +328,6 @@ function ApproachSection() {
   );
 }
 
-/* ─── 03. Working Sectors — interactive list + photo panel ── */
-
 function SectorsSection() {
   const [active, setActive] = useState(0);
   const current = SECTORS[active];
@@ -502,28 +350,16 @@ function SectorsSection() {
         />
 
         <div className="mt-12 grid items-start gap-8 sm:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
-          {/* Photo panel (shown first on mobile, sticky on desktop) */}
           <div className="sticky top-16 z-10 bg-night pb-3 pt-2 lg:top-24 lg:order-2 lg:bg-transparent lg:p-0">
             <div className="overflow-hidden rounded-[28px_28px_28px_10px] border border-white/15 bg-white/[0.04]">
               <div className="relative h-[210px] sm:h-[300px] lg:h-[400px]">
-                <AnimatePresence mode="sync">
-                  <motion.div
-                    key={active}
-                    initial={{ opacity: 0, scale: 1.08 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.8, ease: EASE }}
-                    className="absolute inset-0"
-                  >
-                    <Image
-                      src={current.img}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 45vw, 100vw"
-                      className="object-cover"
-                    />
-                  </motion.div>
-                </AnimatePresence>
+                <Image
+                  src={current.img}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 45vw, 100vw"
+                  className="object-cover transition-opacity duration-700"
+                />
               </div>
               <div className="p-6 sm:p-8">
                 <span className="font-heading text-[11px] font-bold tabular-nums tracking-[0.2em] text-sprout">
@@ -540,7 +376,6 @@ function SectorsSection() {
             </div>
           </div>
 
-          {/* Sector list */}
           <ul role="list" className="border-t border-white/15 lg:order-1">
             {SECTORS.map((s, i) => {
               const on = i === active;
@@ -591,9 +426,61 @@ function SectorsSection() {
   );
 }
 
-/* ─── 04. Working Areas ──────────────────────────────────── */
+const AREAS_DATA = {
+  image: {
+    src: IMG.mountain,
+    alt: "Hills of Bandarban District in the Chittagong Hill Tracts",
+  },
+  badge: "Headquarters — Bandarban District",
+  paragraphs: [
+    "TOYMU operates in the Chittagong Hill Tracts of southeastern Bangladesh, with its headquarters in Bandarban District. The region is home to diverse Indigenous and Bengali communities, each with unique cultural identities, traditions and development needs.",
+    "Through its regional offices and community-based programmes, TOYMU works to address development challenges faced by marginalized communities, particularly those living in remote and underserved areas.",
+  ],
+  districts: [
+    {
+      name: "Bandarban",
+      upazilas: [
+        "Alikadam",
+        "Lama",
+        "Thanchi",
+        "Rowangchori",
+        "Bandarban Sadar",
+      ],
+    },
+    {
+      name: "Sample District",
+      upazilas: ["Sample Upazila A", "Sample Upazila B"],
+    },
+  ],
+  offices: [
+    {
+      name: "Bandarban Sadar",
+      location: "New Gulshan, Bandarban",
+      headquarters: true,
+    },
+    { name: "Alikadam", location: "Pan Bazar, Sadar Union, Alikadam" },
+    { name: "Thanchi", location: "Mariam Para, Sadar Union, Thanchi" },
+    { name: "Ruma", location: "Vill: Thana Para, Sadar Union, Ruma" },
+    { name: "Rowangchori", location: "Rowangchori Bazar" },
+    { name: "Sample Office A", location: "Sample Bazar, Sadar Union" },
+    {
+      name: "Sample Office B",
+      location: "Vill: Sample Para, Ward No. 3, Sadar Union, Sample Upazila B",
+    },
+  ],
+};
 
 function AreasSection() {
+  const upazilaCount = AREAS_DATA.districts.reduce(
+    (sum, d) => sum + d.upazilas.length,
+    0,
+  );
+  const stats = [
+    { value: AREAS_DATA.districts.length, label: "District" },
+    { value: upazilaCount, label: "Programme upazilas" },
+    { value: AREAS_DATA.offices.length, label: "Area offices" },
+  ];
+
   return (
     <Section
       id="working-areas"
@@ -609,109 +496,154 @@ function AreasSection() {
           animationKey="areas"
         />
 
-        <div className="mt-12 grid gap-6 sm:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
-          {/* Photo + story */}
-          <motion.div
-            {...reveal(0.1)}
-            className="flex flex-col overflow-hidden rounded-[28px_28px_28px_10px] border border-night/10 bg-white"
+        <motion.dl
+          {...reveal(0.1)}
+          className="mt-10 grid divide-x divide-white/15 overflow-hidden rounded-tl-[44px] rounded-br-[44px] rounded-tr-[12px] rounded-bl-[12px] bg-night text-white sm:mt-14 sm:grid-cols-3"
+        >
+          {stats.map((s) => (
+            <div
+              key={s.label}
+              className="flex flex-col-reverse gap-1.5 px-4 py-5 text-center sm:px-8 sm:py-7 sm:text-left"
+            >
+              <dt className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/70 sm:text-xs">
+                {s.label}
+              </dt>
+              <dd className="m-0">
+                <CountUp
+                  to={s.value}
+                  className="font-heading text-4xl font-bold leading-none tracking-tight text-sprout tabular-nums sm:text-5xl"
+                />
+              </dd>
+            </div>
+          ))}
+        </motion.dl>
+
+        <motion.div
+          {...reveal(0.15)}
+          className="mt-8 grid overflow-hidden rounded-[28px_28px_28px_10px] border border-night/10 bg-white lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
+        >
+          <ParallaxImage
+            src={AREAS_DATA.image.src}
+            alt={AREAS_DATA.image.alt}
+            speed={25}
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className="h-[260px] w-full sm:h-[320px] lg:h-full lg:min-h-[380px]"
           >
-            <div className="relative">
-              <ParallaxImage
-                src={IMG.mountain}
-                alt="Hills of Bandarban District in the Chittagong Hill Tracts"
-                speed={30}
-                className="h-[280px] w-full sm:h-[360px]"
-              />
-              <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-night px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white">
-                <FiMapPin aria-hidden className="text-sprout" />
-                Headquarters — Bandarban District
-              </span>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-night/60 to-transparent" />
+            <span className="absolute bottom-4 left-4 inline-flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full bg-night px-4 py-2 text-[10px] font-semibold uppercase leading-snug tracking-[0.16em] text-white">
+              <FiMapPin aria-hidden className="shrink-0 text-sprout" />
+              {AREAS_DATA.badge}
+            </span>
+          </ParallaxImage>
+
+          <div className="flex flex-col justify-center p-7 sm:p-9 lg:p-10">
+            <Eyebrow tone="primary">Our Presence</Eyebrow>
+            <div className="mt-5 space-y-4">
+              {AREAS_DATA.paragraphs.map((p, i) => (
+                <p
+                  key={i}
+                  className="text-[15px] leading-[1.85] text-body/90 sm:text-base"
+                >
+                  {p}
+                </p>
+              ))}
             </div>
-            <div className="space-y-4 p-7 sm:p-9">
-              <p className="text-[15px] leading-[1.85] text-body/90">
-                TOYMU operates in the Chittagong Hill Tracts of southeastern
-                Bangladesh, with its headquarters in Bandarban District. The
-                region is home to diverse Indigenous and Bengali communities,
-                each with unique cultural identities, traditions and development
-                needs.
-              </p>
-              <p className="text-[15px] leading-[1.85] text-body/90">
-                Through its regional offices and community-based programmes,
-                TOYMU works to address development challenges faced by
-                marginalized communities, particularly those living in remote
-                and underserved areas.
-              </p>
-            </div>
+          </div>
+        </motion.div>
+
+        <div className="mt-8">
+          <motion.div {...reveal(0.1)} className="mb-5">
+            <Eyebrow tone="primary">
+              Current Programme Operational Areas
+            </Eyebrow>
           </motion.div>
 
-          {/* Tables */}
-          <div className="grid gap-6">
-            <motion.div
-              {...reveal(0.2)}
-              className="overflow-hidden rounded-[24px_24px_24px_8px] border border-night/10 bg-white"
-            >
-              <div className="border-b border-night/10 bg-night px-6 py-4">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-sprout">
-                  Current Programme Operational Areas
-                </span>
-              </div>
-              <table className="w-full text-left text-[13px] sm:text-sm">
-                <thead className="text-[10px] uppercase tracking-[0.14em] text-primary/70">
-                  <tr>
-                    <th className="px-6 py-3 font-semibold">District</th>
-                    <th className="px-6 py-3 font-semibold">Upazila</th>
-                  </tr>
-                </thead>
-                <tbody className="text-body/90">
-                  {UPAZILAS.map((r) => (
-                    <tr key={r.upazila} className="border-t border-night/10">
-                      <td className="px-6 py-3">{r.district}</td>
-                      <td className="px-6 py-3 font-semibold text-night">
-                        {r.upazila}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </motion.div>
-
-            <motion.div
-              {...reveal(0.3)}
-              className="overflow-hidden rounded-[24px_24px_24px_8px] border border-night/10 bg-white"
-            >
-              <div className="border-b border-night/10 bg-night px-6 py-4">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-sprout">
-                  Branch &amp; Regional Offices
-                </span>
-              </div>
-              <ul role="list">
-                {OFFICES.map((o, i) => (
-                  <li
-                    key={o.area}
-                    className={`flex items-start gap-4 px-6 py-3.5 text-[13px] sm:text-sm ${
-                      i > 0 ? "border-t border-night/10" : ""
-                    }`}
-                  >
-                    <FiMapPin
+          <ul role="list" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {AREAS_DATA.districts.map((district, di) => (
+              <motion.li
+                key={district.name}
+                {...reveal(0.1 + di * 0.05)}
+                className="flex flex-col overflow-hidden rounded-[24px_24px_24px_8px] border border-night/10 bg-white"
+              >
+                <div className="flex items-center justify-between gap-4 border-b border-night/10 bg-night px-5 py-3.5">
+                  <h3 className="flex items-center gap-2.5 font-heading text-base font-bold text-white">
+                    <span
                       aria-hidden
-                      className="mt-0.5 shrink-0 text-primary"
+                      className="h-2 w-2 shrink-0 rounded-[50%_0] bg-sprout"
                     />
-                    <span className="font-semibold text-night">{o.area}</span>
-                    <span className="ml-auto text-right text-body/80">
+                    {district.name}
+                  </h3>
+                  <span className="shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white/80">
+                    {district.upazilas.length}{" "}
+                    {district.upazilas.length === 1 ? "upazila" : "upazilas"}
+                  </span>
+                </div>
+
+                <ul className="flex flex-1 flex-wrap content-start gap-2 p-5">
+                  {district.upazilas.map((u, i) => (
+                    <li
+                      key={u}
+                      className={`border border-night/10 bg-mist px-3 py-1.5 text-[13px] font-semibold text-night ${
+                        i % 2
+                          ? "rounded-[6px_16px_6px_16px]"
+                          : "rounded-[16px_6px_16px_6px]"
+                      }`}
+                    >
+                      {u}
+                    </li>
+                  ))}
+                </ul>
+              </motion.li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-10">
+          <motion.div {...reveal(0.1)} className="mb-5">
+            <Eyebrow tone="primary">Branch &amp; Regional Offices</Eyebrow>
+          </motion.div>
+
+          <ul role="list" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {AREAS_DATA.offices.map((o, i) => (
+              <motion.li
+                key={`${o.name}-${o.location}`}
+                {...reveal(0.04 + (i % 3) * 0.05)}
+                className="flex items-start gap-4 rounded-[20px_20px_20px_6px] border border-night/10 bg-white p-5 transition-colors duration-300 hover:border-primary/40"
+              >
+                <span
+                  aria-hidden
+                  className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-[50%_0] text-sm ${
+                    o.headquarters
+                      ? "bg-primary text-white"
+                      : "bg-primary/10 text-primary"
+                  }`}
+                >
+                  <FiMapPin />
+                </span>
+
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-night">
+                    {o.name}
+                    {o.headquarters && (
+                      <span className="rounded-full bg-sprout px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-night">
+                        HQ
+                      </span>
+                    )}
+                  </p>
+                  {o.location && (
+                    <p className="mt-1 break-words text-[13px] leading-snug text-body/80">
                       {o.location}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          </div>
+                    </p>
+                  )}
+                </div>
+              </motion.li>
+            ))}
+          </ul>
         </div>
       </Container>
     </Section>
   );
 }
-
-/* ─── 05. Target Groups — arch-photo cards ───────────────── */
 
 function TargetGroupsSection() {
   return (
@@ -770,9 +702,29 @@ function TargetGroupsSection() {
   );
 }
 
-/* ─── 06. Community Coverage — typographic wall ─────────── */
+const COMMUNITIES_DATA: { label: string; communities: string[] }[] = [
+  {
+    label: "Bandarban",
+    communities: [
+      "Marma",
+      "Mro",
+      "Tripura",
+      "Bawm",
+      "Bengali",
+      "Chakma",
+      "Khumi",
+      "Tanchangya",
+      "Kheyang",
+      "Lusai",
+    ],
+  },
+];
 
 function CommunitiesSection() {
+  const total = new Set(
+    COMMUNITIES_DATA.flatMap((g) => g.communities.map((c) => c.toLowerCase())),
+  ).size;
+
   return (
     <Section
       id="community-coverage"
@@ -789,30 +741,75 @@ function CommunitiesSection() {
           animationKey="communities"
         />
 
-        <ul
-          role="list"
-          className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[28px_28px_28px_10px] border border-night/10 bg-night/10 sm:mt-16 sm:grid-cols-3 lg:grid-cols-5"
-        >
-          {COMMUNITIES.map((c, i) => (
-            <motion.li
-              key={c}
-              {...reveal(0.04 + (i % 5) * 0.05)}
-              className="group flex min-h-[150px] flex-col justify-between bg-white p-6 transition-colors duration-300 hover:bg-night sm:min-h-[180px] sm:p-7"
-            >
-              <span className="font-heading text-[11px] font-bold tabular-nums tracking-[0.2em] text-primary transition-colors duration-300 group-hover:text-sprout">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="font-heading text-[clamp(1.4rem,2.4vw,2rem)] font-bold leading-none tracking-[-0.03em] text-night transition-colors duration-300 group-hover:text-white">
-                {c}
-              </span>
-            </motion.li>
-          ))}
-        </ul>
+        <motion.div {...reveal(0.1)} className="mt-12 sm:mt-16">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-night/10 pb-6 sm:pb-8">
+            <div className="min-w-0">
+              <h3 className="font-heading text-2xl font-bold leading-tight tracking-[-0.02em] text-night sm:text-3xl">
+                Community Coverage
+              </h3>
+              <p className="mt-2 max-w-[56ch] text-[14px] leading-relaxed text-body/85 sm:text-[15px]">
+                Communities reached by TOYMU&rsquo;s programmes over the last
+                five years.
+              </p>
+            </div>
 
-        {/* Inclusion statement */}
+            <p className="flex items-baseline gap-3">
+              <CountUp
+                to={total}
+                className="font-heading text-5xl font-bold leading-none tracking-tight text-primary tabular-nums sm:text-6xl"
+              />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-body/70">
+                {total === 1 ? "community" : "communities"}
+              </span>
+            </p>
+          </div>
+
+          <div className="mt-8 space-y-10 sm:mt-10 sm:space-y-12">
+            {COMMUNITIES_DATA.map((group, gi) => (
+              <div key={group.label || `group-${gi}`}>
+                {group.label && (
+                  <p className="mb-5 flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
+                    <span
+                      aria-hidden
+                      className="h-2 w-2 shrink-0 rounded-[50%_0] bg-primary"
+                    />
+                    {group.label}
+                  </p>
+                )}
+
+                <ul
+                  role="list"
+                  className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5"
+                >
+                  {group.communities.map((c, i) => (
+                    <motion.li
+                      key={c}
+                      {...reveal(0.04 + (i % 5) * 0.05)}
+                      className="group relative flex min-h-[130px] flex-col justify-between overflow-hidden rounded-[20px_20px_20px_6px] border border-night/10 bg-white p-5 transition-all duration-500 hover:-translate-y-1 hover:border-night hover:shadow-[0_20px_40px_-20px_rgba(0,0,0,0.25)] sm:min-h-[150px] sm:p-6"
+                    >
+                      <span className="font-heading text-[11px] font-bold tabular-nums tracking-[0.2em] text-primary transition-colors duration-300 group-hover:text-sprout">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+
+                      <span className="mt-auto block break-words font-heading text-[clamp(1.1rem,1.8vw,1.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-night transition-colors duration-300 group-hover:text-primary">
+                        {c}
+                      </span>
+
+                      <span
+                        aria-hidden
+                        className="absolute inset-x-5 bottom-0 h-[2px] origin-left scale-x-0 bg-primary transition-transform duration-500 group-hover:scale-x-100"
+                      />
+                    </motion.li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+
         <motion.div
           {...reveal(0.1)}
-          className="mt-8 grid overflow-hidden rounded-[28px_28px_28px_10px] bg-night text-white lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"
+          className="mt-10 grid overflow-hidden rounded-[28px_28px_28px_10px] bg-night text-white sm:mt-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"
         >
           <ParallaxImage
             src={IMG.together}
@@ -838,282 +835,5 @@ function CommunitiesSection() {
         </motion.div>
       </Container>
     </Section>
-  );
-}
-
-/* ─── 07. Our Impact ─────────────────────────────────────── */
-
-function ImpactSection() {
-  return (
-    <Section id="impact" labelledBy="impact-heading" className="scroll-mt-24">
-      <Container>
-        <SectionHeading
-          eyebrow="Our Impact"
-          lineOne="Three Decades of"
-          lineTwo="Meaningful Change"
-          description="Since its establishment in 1994, TOYMU has contributed to the social, economic and environmental development of communities across the Chittagong Hill Tracts. Through long-term programmes, community engagement and partnerships, the organization has supported education, sustainable livelihoods, environmental conservation, women's empowerment, health and nutrition, and the protection of human rights."
-          id="impact-heading"
-          animationKey="impact"
-        />
-
-        {/* Big numbers over a full photo */}
-        <div className="relative isolate mt-12 overflow-hidden rounded-[32px_32px_32px_12px] bg-night text-white sm:mt-16">
-          <ParallaxImage
-            src={IMG.landscape}
-            alt=""
-            speed={50}
-            sizes="100vw"
-            className="absolute inset-0 -z-10 h-full w-full opacity-45"
-          />
-          <dl className="grid gap-px bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
-            {IMPACT_STATS.map((s, i) => (
-              <motion.div
-                key={s.label}
-                {...reveal(0.1 + i * 0.08)}
-                className="bg-night/55 p-7 backdrop-blur-sm sm:p-9"
-              >
-                <dd className="font-heading text-[clamp(2.4rem,4.6vw,3.8rem)] font-bold leading-none tracking-tight">
-                  <Counter to={s.to} suffix={s.suffix} />
-                </dd>
-                <dt className="mt-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-sprout">
-                  {s.label}
-                </dt>
-                <p className="mt-1.5 text-[12px] leading-snug text-white/65">
-                  {s.sub}
-                </p>
-              </motion.div>
-            ))}
-          </dl>
-        </div>
-
-        {/* Selected achievements */}
-        <div className="mt-20 sm:mt-24">
-          <motion.div {...reveal(0)} className="max-w-[640px]">
-            <Eyebrow tone="primary">Selected Project Achievements</Eyebrow>
-            <p className="mt-3 text-[13px] leading-relaxed text-body/70">
-              Figures shown are the reported coverage of each initiative.
-            </p>
-          </motion.div>
-
-          <ul
-            role="list"
-            className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          >
-            {ACHIEVEMENTS.map((a, i) => (
-              <motion.li
-                key={a.name}
-                {...reveal(0.05 + (i % 3) * 0.07)}
-                className="rounded-[22px_22px_22px_8px] border border-night/10 bg-white p-6 transition-colors duration-300 hover:border-primary/40 sm:p-7"
-              >
-                <span className="block font-heading text-[clamp(2rem,3.4vw,2.8rem)] font-bold leading-none tracking-[-0.03em] text-night">
-                  <Counter to={a.to} />
-                </span>
-                <span className="mt-2 block text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
-                  {a.unit}
-                </span>
-                <p className="mt-4 border-t border-night/10 pt-4 text-[14px] leading-snug text-body/85">
-                  {a.name}
-                </p>
-              </motion.li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Measuring impact */}
-        <motion.div
-          {...reveal(0.1)}
-          className="mt-14 grid items-center gap-8 rounded-[28px_28px_28px_10px] bg-mist p-6 sm:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14 lg:p-10"
-        >
-          <ParallaxImage
-            src={IMG.hands}
-            alt="Field team gathering community feedback"
-            speed={20}
-            className="aspect-[4/3] w-full rounded-[22px_22px_22px_8px]"
-          />
-          <div>
-            <Eyebrow tone="primary">Our Commitment to Measuring Impact</Eyebrow>
-            <p className="mt-5 text-[15px] leading-[1.85] text-body/90 sm:text-base">
-              TOYMU maintains a Monitoring, Reporting and Evaluation system to
-              assess programme performance, track progress, identify
-              implementation challenges and improve development outcomes.
-            </p>
-            <p className="mt-4 text-[15px] leading-[1.85] text-body/90 sm:text-base">
-              Through regular field visits, community feedback, data collection,
-              research and programme evaluations, the organization promotes
-              evidence-based decision-making, transparency and accountability to
-              communities, donors and stakeholders.
-            </p>
-            <a
-              href="/projects"
-              className="group mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-night"
-            >
-              Explore Our Projects
-              <FiArrowRight
-                aria-hidden
-                className="transition-transform duration-300 group-hover:translate-x-1"
-              />
-            </a>
-          </div>
-        </motion.div>
-      </Container>
-    </Section>
-  );
-}
-
-/* ─── 08. Featured Projects — editorial rows ─────────────── */
-
-function ProjectsSection() {
-  return (
-    <section
-      id="featured-projects"
-      aria-labelledby="projects-heading"
-      className="relative scroll-mt-24 bg-night py-20 text-white sm:py-28"
-    >
-      <Container>
-        <SectionHeading
-          eyebrow="Our Initiatives"
-          lineOne="Turning Commitment"
-          lineTwo="Into Action"
-          description="Explore our development projects that address community needs, strengthen livelihoods, protect natural resources and create opportunities for sustainable growth."
-          theme="sprout"
-          id="projects-heading"
-          animationKey="projects"
-        />
-
-        <div className="mt-14 space-y-20 sm:mt-20 sm:space-y-28">
-          {PROJECTS.map((p, i) => {
-            const flip = i % 2 === 1;
-            return (
-              <article
-                key={p.title}
-                className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16"
-              >
-                <motion.div
-                  {...reveal(0.1)}
-                  className={flip ? "lg:order-2" : ""}
-                >
-                  <ParallaxImage
-                    src={p.img}
-                    alt=""
-                    speed={30}
-                    className="aspect-[5/4] w-full rounded-[32px_32px_32px_10px]"
-                  />
-                </motion.div>
-
-                <motion.div
-                  {...reveal(0.2)}
-                  className={flip ? "lg:order-1" : ""}
-                >
-                  <span className="font-heading text-[clamp(3rem,7vw,5rem)] font-bold leading-none tracking-[-0.04em] text-sprout/25">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="-mt-2 font-heading text-[clamp(1.3rem,2.4vw,1.9rem)] font-bold leading-[1.2] tracking-[-0.015em] [text-wrap:balance]">
-                    {p.title}
-                  </h3>
-                  <p className="mt-4 max-w-[52ch] text-[14px] leading-relaxed text-white/75 sm:text-[15px]">
-                    {p.body}
-                  </p>
-
-                  <dl className="mt-6 border-t border-white/15">
-                    {p.info.map(([k, v]) => (
-                      <div
-                        key={k}
-                        className="grid grid-cols-[130px_1fr] gap-4 border-b border-white/15 py-3 text-[13px] sm:grid-cols-[160px_1fr] sm:text-sm"
-                      >
-                        <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sprout">
-                          {k}
-                        </dt>
-                        <dd className="text-white/85">{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <a
-                    href="/projects"
-                    className="group mt-7 inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 text-[13px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:border-sprout hover:bg-sprout hover:text-night"
-                  >
-                    View Project
-                    <FiArrowUpRight
-                      aria-hidden
-                      className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
-                  </a>
-                </motion.div>
-              </article>
-            );
-          })}
-        </div>
-
-        <motion.div {...reveal(0.1)} className="mt-16 text-center sm:mt-24">
-          <a
-            href="/projects"
-            className="group inline-flex items-center gap-2 rounded-full bg-sprout px-8 py-4 text-[13px] font-semibold uppercase tracking-[0.12em] text-night transition-colors hover:bg-white"
-          >
-            View All Projects
-            <FiArrowRight
-              aria-hidden
-              className="transition-transform duration-300 group-hover:translate-x-1"
-            />
-          </a>
-        </motion.div>
-      </Container>
-    </section>
-  );
-}
-
-/* ─── 09. Call to Action ─────────────────────────────────── */
-
-function WorkCTA() {
-  return (
-    <section
-      id="work-cta"
-      aria-labelledby="work-cta-heading"
-      className="relative isolate scroll-mt-24 overflow-hidden text-white"
-    >
-      <ParallaxImage
-        src={IMG.mountain}
-        alt="Misty ridges of the Chittagong Hill Tracts"
-        speed={60}
-        sizes="100vw"
-        className="absolute inset-0 -z-10 h-full w-full"
-      />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-night/90 via-night/65 to-night/30" />
-
-      <Container className="py-28 sm:py-36 lg:py-44">
-        <motion.div {...reveal(0)} className="max-w-[720px]">
-          <Eyebrow>Make a Difference</Eyebrow>
-          <h2
-            id="work-cta-heading"
-            className="mt-5 font-heading text-[clamp(2.1rem,5.5vw,4.4rem)] font-bold leading-[1.02] tracking-[-0.035em] [text-wrap:balance]"
-          >
-            Building Stronger Communities Together
-          </h2>
-          <p className="mt-6 max-w-[54ch] text-[15px] leading-[1.8] text-white/80 sm:text-base">
-            Sustainable development requires collective effort. Join TOYMU in
-            creating opportunities, empowering marginalized communities,
-            protecting the environment and building a more equitable and
-            resilient future.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <a
-              href="/contact"
-              className="group inline-flex items-center gap-2 rounded-full bg-sprout px-7 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-night transition-colors hover:bg-white"
-            >
-              Partner With Us
-              <FiArrowRight
-                aria-hidden
-                className="transition-transform duration-300 group-hover:translate-x-1"
-              />
-            </a>
-            <a
-              href="/contact"
-              className="inline-flex items-center gap-2 rounded-full border border-white/40 px-7 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:border-white hover:bg-white/10"
-            >
-              Contact Us
-            </a>
-          </div>
-        </motion.div>
-      </Container>
-    </section>
   );
 }

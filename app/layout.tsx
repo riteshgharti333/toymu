@@ -15,8 +15,9 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Urban Photography",
-  description: "Capture the city in its rawest form.",
+  title: "Toymu Foundation | Empowering Communities in the Hill Tracts",
+  description:
+    "TOYMU Foundation is a non-profit organization dedicated to empowering communities in the Chittagong Hill Tracts of Bangladesh. We focus on sustainable development, education, and community engagement to create lasting positive change.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

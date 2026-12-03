@@ -186,7 +186,7 @@ export default function Impact() {
           <p className="max-w-[46ch] text-sm leading-relaxed text-body/70">
             Statistics based on TOYMU&apos;s organization profile.
           </p>
-          <ActionButton href="/impact">Explore Our Impact</ActionButton>
+          <ActionButton href="/about-us">Explore Our Impact</ActionButton>
         </motion.div>
       </Container>
     </Section>

@@ -122,14 +122,14 @@ export default function CTA() {
             className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:mt-12"
           >
             <ActionButton
-              href="/partners"
+              href="/contact-us"
               className="bg-sprout text-night transition-colors duration-300 ease-out hover:bg-sprout/90"
             >
               Partner With Us
             </ActionButton>
 
             <a
-              href="/contact"
+              href="/contact-us"
               className="group inline-flex h-12 items-center gap-2 rounded-full border border-white/30 bg-white/5 px-6 text-[12px] font-semibold uppercase tracking-wide text-white backdrop-blur-md transition-all duration-300 ease-out hover:border-sprout hover:bg-white/10 hover:text-sprout focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sprout focus-visible:ring-offset-2 focus-visible:ring-offset-night"
             >
               Contact Us

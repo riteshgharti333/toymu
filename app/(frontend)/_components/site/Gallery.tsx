@@ -266,7 +266,7 @@ export default function Gallery() {
           className="mt-12 flex justify-center sm:mt-14 lg:mt-16"
         >
           <ActionButton
-            href="/gallery"
+            href="/resources/gallery"
             className="bg-sprout text-night transition-colors duration-300 ease-out hover:bg-sprout/90"
           >
             View Full Gallery

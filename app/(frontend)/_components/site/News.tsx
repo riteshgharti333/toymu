@@ -127,7 +127,7 @@ export default function News() {
             announcements and success stories — live on the news page.
           </p>
           <ActionButton
-            href="/news"
+            href="/resources/news"
             className="bg-sprout text-night transition-colors duration-300 ease-out hover:bg-sprout/90"
           >
             View All News
@@ -183,7 +183,7 @@ function NewsCard({
           {item.excerpt}
         </p>
         <Link
-          href={`/news/${item.id}`}
+          href={`/resources/news`}
           className="mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-sprout"
         >
           Read More

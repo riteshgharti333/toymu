@@ -127,7 +127,7 @@ export default function Partners() {
               profile. The full list — with partnership details — lives on the
               partners page.
             </p>
-            <ActionButton href="/partners">View All Partners</ActionButton>
+            <ActionButton href="/about-us">View All Partners</ActionButton>
           </motion.div>
         </Container>
       </Section>

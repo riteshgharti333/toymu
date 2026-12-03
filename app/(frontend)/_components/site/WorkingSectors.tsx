@@ -118,7 +118,7 @@ export default function WorkingSectors() {
               className={index % 3 === 1 ? "lg:translate-y-12" : ""}
             >
               <Link
-                href={`/working-sectors#${sector.no}`}
+                href={`/our-work#working-sectors`}
                 className={`group flex h-full flex-col overflow-hidden rounded-[22px_22px_22px_6px] border border-white/10 bg-white/[0.03] transition-all duration-500 ${EASE_CLASS} hover:border-sprout/60 hover:bg-white/[0.06] hover:shadow-[0_24px_50px_-30px_rgba(201,242,107,0.35)] focus-visible:border-sprout focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sprout`}
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0D4A2B]">
@@ -175,10 +175,10 @@ export default function WorkingSectors() {
             to peacebuilding — lives on the sectors page.
           </p>
           <ActionButton
-            href="/working-sectors"
+            href="/our-work#working-sectors"
             className="bg-sprout text-night hover:bg-sprout/90"
           >
-            View All 10 Working Sectors
+            View All Working Sectors
           </ActionButton>
         </motion.div>
       </Container>

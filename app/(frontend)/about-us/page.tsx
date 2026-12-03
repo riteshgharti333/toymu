@@ -19,6 +19,7 @@ import { SectionHeading } from "../_components/ui/SectionHeading";
 import { fadeUp, EASE } from "@/lib/motion";
 import Partners from "../_components/site/Partners";
 import WordReveal from "../_components/ui/WordReveal";
+import Impact from "../_components/site/Impact";
 
 const u = (id: string, w = 1600) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -313,7 +314,7 @@ export default function AboutUsPage() {
         animationKey="about-hero"
       />
       <MosaicIntro />
-      <ImpactBand />
+      <Impact />
       <StorySection />
       <ObjectivesSection />
       <JourneySection />
@@ -453,60 +454,6 @@ function MosaicIntro() {
         </div>
       </Container>
     </Section>
-  );
-}
-
-function ImpactBand() {
-  const stats = [
-    { to: 1994, label: "Year Established", suffix: "" },
-    { to: 30, label: "Years of Commitment", suffix: "+" },
-    { to: 100000, label: "People Reached by 2025", suffix: "+" },
-  ];
-  return (
-    <section
-      aria-label="TOYMU impact in numbers"
-      className="relative isolate overflow-hidden bg-night text-white"
-    >
-      <ParallaxImage
-        src="https://images.unsplash.com/photo-1652858672796-960164bd632b?q=80&w=1600&auto=format&fit=crop"
-        alt="Wide view of the Chittagong Hill Tracts landscape where TOYMU works"
-        speed={60}
-        sizes="100vw"
-        className="absolute inset-0 -z-10 h-full w-full"
-      />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-night/95 via-night/80 to-night/95" />
-      <Container className="py-24 sm:py-32 lg:py-40">
-        <motion.div {...reveal(0)} className="max-w-[900px]">
-          <SectionHeading
-            eyebrow="In the Field"
-            lineOne="Real change happens when communities lead —"
-            lineTwo="we walk alongside Indigenous families across the Chittagong Hill Tracts."
-            theme="sprout"
-            animationKey="impact-band"
-          />
-        </motion.div>
-
-        <dl className="mt-16 grid gap-px overflow-hidden rounded-[24px_24px_24px_8px] border border-white/15 bg-white/15 sm:mt-20 sm:grid-cols-3">
-          {stats.map((s, i) => (
-            <motion.div
-              key={s.label}
-              {...reveal(0.15 + i * 0.1)}
-              className="bg-night/60 p-7 backdrop-blur-md sm:p-9"
-            >
-              <dd className="font-heading text-[clamp(2.2rem,5vw,3.8rem)] font-bold leading-none tracking-tight">
-                <Counter to={s.to} suffix={s.suffix} />
-              </dd>
-              <dt className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-sprout">
-                {s.label}
-              </dt>
-            </motion.div>
-          ))}
-        </dl>
-        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">
-          Country of operation — Bangladesh
-        </p>
-      </Container>
-    </section>
   );
 }
 

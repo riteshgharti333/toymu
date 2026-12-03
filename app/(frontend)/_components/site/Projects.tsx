@@ -153,7 +153,7 @@ export default function Projects() {
               className="group relative border-t border-night/10 py-10 last:border-b sm:py-12 lg:py-16"
             >
               <Link
-                href={`/projects/${project.no}`}
+                href="/our-project"
                 className={`relative grid items-start gap-6 outline-none transition-colors duration-500 ${EASE_CLASS} focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] lg:items-center lg:gap-12`}
               >
                 <span
@@ -229,7 +229,7 @@ export default function Projects() {
             Three ongoing projects on this page. The full project archive —
             including completed initiatives — lives on the projects page.
           </p>
-          <ActionButton href="/projects">View All Projects</ActionButton>
+          <ActionButton href="/our-project">View All Projects</ActionButton>
         </motion.div>
       </Container>
     </Section>

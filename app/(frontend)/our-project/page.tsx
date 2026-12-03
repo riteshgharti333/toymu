@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { createPortal } from "react-dom";
 import {
   AnimatePresence,
   animate,
@@ -25,383 +27,19 @@ import { Section } from "../_components/ui/Section";
 import { PageBanner } from "../_components/ui/PageBanner";
 import { SectionHeading } from "../_components/ui/SectionHeading";
 import { fadeUp, EASE } from "@/lib/motion";
+import { IMG, PROJECTS, type Project, type ProjectStatus } from "../data/data";
 
-/* ──────────────────────────────────────────────────────────
-   IMAGES — replace with real TOYMU project photography
-   ────────────────────────────────────────────────────────── */
-const u = (id: string, w = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
-
-const IMG = {
-  community: u("photo-1523240795612-9a054b0db644"),
-  kids: u("photo-1488521787991-ed7bbaae773c"),
-  landscape: u("photo-1464822759023-fed622ff2c3b", 2000),
-  vision: u("photo-1470071459604-3b5ec3a7fe05"),
-  forest: u("photo-1441974231531-c6227db76b6e"),
-  mountain: u("photo-1506905925346-21bda4d32df4", 2000),
-  field: u("photo-1500382017468-9049fed747ef"),
-  nature: u("photo-1469571486292-0ba58a3f068b"),
-  education: u("photo-1497486751825-1233686d5d80"),
-  together: u("photo-1542810634-71277d95dcbb"),
-  hands: u("photo-1593113598332-cd288d649433"),
-};
-
-/* ─── DATA ───────────────────────────────────────────────────
-   In production this array comes from the admin CMS / database.
-   Every statistic and filter option below is derived from it —
-   nothing is hard-coded.
-
-   ⚠ Sector tags are PROVISIONAL (derived from project names).
-   ⚠ "completed" for historical projects is provisional: TOYMU must
-     confirm formal completion status before publishing.
-   ⚠ Two source figures carried an asterisk (79,114 and 150); the
-     meaning must be confirmed before publishing.
-   ────────────────────────────────────────────────────────── */
-
-type Status = "ongoing" | "completed";
-
-type Project = {
-  slug: string;
-  acronym?: string;
-  title: string;
-  status: Status;
-  /** Start year — used only for sorting. null = unknown (ongoing sorts as newest). */
-  start: number | null;
-  period: string;
-  donor: string;
-  locations?: string[]; // filterable upazilas
-  locationText?: string;
-  beneficiaries: string;
-  sectors: string[];
-  short?: string;
-  communities?: string;
-  activities?: string[];
-  img?: string;
-};
-
-const S = {
-  climate: "Climate Change & Resilience",
-  indigenous: "Indigenous Peoples' Rights",
-  env: "Environmental Protection & Biodiversity",
-  livelihood: "Poverty Reduction & Sustainable Livelihoods",
-  education: "Education & Youth Empowerment",
-  gender: "Gender Equality & Women's Empowerment",
-  health: "Health, Nutrition & WASH",
-  child: "Child & Adolescent Rights",
-  governance: "Community Leadership & Good Governance",
-  peace: "Peacebuilding & Social Inclusion",
-};
-const SECTOR_ORDER = Object.values(S);
-
-const slugify = (t: string) =>
-  t
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-
-const hist = (
-  title: string,
-  period: string,
-  donor: string,
-  beneficiaries: string,
-  sectors: string[],
-): Project => ({
-  slug: slugify(title),
-  title,
-  status: "completed",
-  start: parseInt(period.match(/\d{4}/)?.[0] ?? "0", 10),
-  period,
-  donor,
-  beneficiaries,
-  sectors,
-});
-
-const PROJECTS: Project[] = [
-  /* ── Ongoing ─────────────────────────────────────────── */
-  {
-    slug: "crliwm-cht",
-    acronym: "CRLIWM-CHT",
-    title:
-      "Climate Resilient Livelihoods Improvement and Watershed Management in CHT",
-    status: "ongoing",
-    start: null,
-    period: "As per project contract",
-    donor: "Asian Development Bank (ADB) and Government of Bangladesh",
-    locations: ["Thanchi", "Bandarban Sadar"],
-    locationText: "Tindu Union, Thanchi; Tongkapati Union, Bandarban Sadar",
-    beneficiaries: "25,000",
-    sectors: [S.climate, S.env],
-    short:
-      "Strengthening community resilience through sustainable agriculture, watershed management, forest conservation and community capacity building.",
-    communities: "Marma, Tripura, Mro, Khyang and Khumi",
-    activities: [
-      "Community mobilization",
-      "Watershed management",
-      "Capacity building",
-      "Forest conservation",
-      "Sustainable agriculture",
-      "Water resource management",
-    ],
-    img: IMG.forest,
-  },
-  {
-    slug: "hi-cas",
-    acronym: "HI-CAS",
-    title:
-      "Integrated Climate Adaptation Solutions for the Hindu Kush Himalaya Region",
-    status: "ongoing",
-    start: 2025,
-    period: "1 November 2025 – 31 December 2028",
-    donor: "Arannayak Foundation, Bangladesh",
-    locations: ["Bandarban Sadar"],
-    locationText: "Gesimani Para, Faruq Para and Lami Para, Bandarban Sadar",
-    beneficiaries: "1,500",
-    sectors: [S.climate, S.livelihood],
-    short:
-      "Supporting climate-resilient communities through springshed restoration, solar irrigation, agro-biodiversity and sustainable livelihood opportunities.",
-    communities: "Bawm and Marma",
-    activities: [
-      "Springshed restoration",
-      "Solar irrigation",
-      "Agro-biodiversity",
-      "Climate-resilient livelihoods",
-      "Community capacity building",
-      "Climate finance",
-    ],
-    img: IMG.mountain,
-  },
-  {
-    slug: "toydang-hostel",
-    title: "Toydang Hostel",
-    status: "ongoing",
-    start: 1999,
-    period: "1999 – Ongoing",
-    donor: "TOYMU's Own Fund",
-    locations: ["Alikadam"],
-    locationText: "Alikadam, Bandarban",
-    beneficiaries: "50 students",
-    sectors: [S.education],
-    short:
-      "Providing residential, educational, nutritional and basic healthcare support to disadvantaged students in Alikadam, Bandarban.",
-    communities: "Mro, Tripura, Marma and Tanchangya",
-    activities: [
-      "Residential facilities",
-      "Food and nutritional support",
-      "Educational materials",
-      "Basic healthcare",
-      "Awareness support for disadvantaged students",
-    ],
-    img: IMG.education,
-  },
-
-  /* ── Historical (completed — to be confirmed) ────────── */
-  hist(
-    "Sustainable Agriculture and Production Linked to Improved Nutrition Status, Resilience and Gender Equity (SAPLING)",
-    "2017–2020",
-    "USAID, HKI, CRS & Caritas",
-    "6,222",
-    [S.livelihood, S.health],
-  ),
-  hist(
-    "Recovery Assistance for Flood-Affected Poor Households",
-    "2019–2020",
-    "UK Aid/DFID, UNOPS & Caritas",
-    "79,114",
-    [S.climate],
-  ),
-  hist(
-    "Humanitarian Response to Flood-Affected People",
-    "Jul–Sep 2019",
-    "UK Aid, Start Fund & Caritas",
-    "2,100 households",
-    [S.climate],
-  ),
-  hist(
-    "CHT Rural Development Project (CHTDRP-II) – Community Mobilization",
-    "2013–2019",
-    "ADB & Ministry of CHT Affairs",
-    "45,862",
-    [S.governance],
-  ),
-  hist(
-    "Supporting Empowerment of Adolescents (SEA)",
-    "2010–2017",
-    "UNICEF & Ministry of Women and Children Affairs",
-    "1,500",
-    [S.child],
-  ),
-  hist(
-    "Combat Protein Deficiency through Pigeon Keeping",
-    "2013–2015",
-    "SHIREE–DFID",
-    "500",
-    [S.health],
-  ),
-  hist(
-    "Skill Training for Employment Creation (STEC)",
-    "2012–2016",
-    "HOPE'87 Austria",
-    "200",
-    [S.livelihood],
-  ),
-  hist(
-    "Socio-economic Development Activities in Bandarban",
-    "2009–2010",
-    "GoB, DANIDA, HYSAWA & MoCHTA",
-    "3,000",
-    [S.livelihood],
-  ),
-  hist(
-    "Strengthening Civic Engagement in Elections and Political Processes",
-    "2013–2015",
-    "DFID, SIDA, Royal Danish Embassy & SDC",
-    "5,000",
-    [S.governance],
-  ),
-  hist(
-    "Community Empowerment Project",
-    "2004–2009",
-    "UNDP–CHTDF",
-    "147 villages/PDCs",
-    [S.governance],
-  ),
-  hist(
-    "Support to Basic Education in CHT",
-    "2008–2013",
-    "UNDP, BHDC, Save the Children & SIL International",
-    "1,864 students",
-    [S.education],
-  ),
-  hist("School Feeding Programme", "2012–2015", "WFP", "350 students", [
-    S.education,
-    S.health,
-  ]),
-  hist(
-    "Strengthening Ethnic Minority People in Good Governance",
-    "2010–2014",
-    "EC/IPDS",
-    "1,100",
-    [S.indigenous, S.governance],
-  ),
-  hist(
-    "CHT Rural Development Programme (Phase I)",
-    "2004–2007",
-    "GoB & ADB",
-    "700",
-    [S.livelihood],
-  ),
-  hist(
-    "Vulnerable Group Development (VGD)",
-    "2003–2007",
-    "Department of Women Affairs, GoB",
-    "800",
-    [S.gender],
-  ),
-  hist("Road Maintenance Project (RMP)", "2006–2008", "WFP", "1,250", [
-    S.livelihood,
-  ]),
-  hist(
-    "Water, Sanitation and Hygiene Promotion",
-    "2003–2004",
-    "German Embassy",
-    "1,330",
-    [S.health],
-  ),
-  hist(
-    "Community-Managed Water and Sanitation Project (CMWSP)",
-    "2006–2007",
-    "NGO Forum Bangladesh",
-    "1,095",
-    [S.health],
-  ),
-  hist(
-    "Integrated Poverty Alleviation Project (IPAP)",
-    "2000–2008",
-    "Manitese, Italy",
-    "870",
-    [S.livelihood],
-  ),
-  hist(
-    "Community-Based Child Development Project",
-    "2006–2007",
-    "Sonne International, Austria",
-    "450",
-    [S.child],
-  ),
-  hist(
-    "Ashram Development Project for Tribal Students",
-    "1997–2005",
-    "Xavierian Society",
-    "50",
-    [S.education],
-  ),
-  hist(
-    "Protection and Promotion of Indigenous Peoples' Rights (PPIPR)",
-    "2004–2007",
-    "DANIDA, GG & HRPSU",
-    "1,131",
-    [S.indigenous],
-  ),
-  hist(
-    "Education Training for Self-Employment Project (ETSEP)",
-    "2006–2009",
-    "European Commission & HOPE'87",
-    "3,000",
-    [S.education, S.livelihood],
-  ),
-  hist(
-    "Non-Formal Education Project",
-    "1997–2005",
-    "Xavierian Society & CVM, Italy",
-    "1,750",
-    [S.education],
-  ),
-  hist(
-    "Promotion and Strengthening of Local Governance",
-    "2007–2009",
-    "DANIDA, GG & HRPSU",
-    "2,000",
-    [S.governance],
-  ),
-  hist(
-    "Cash Cropping for Jhumia People",
-    "2003–2004",
-    "GG, HRPSU & DANIDA",
-    "26",
-    [S.livelihood],
-  ),
-  hist(
-    "Community Institutional Capacity Building",
-    "2004–2005",
-    "ICIMOD",
-    "Not specified",
-    [S.governance],
-  ),
-  hist(
-    "Nutrition Survey on Flood-Affected Communities in CHT",
-    "2008",
-    "Helen Keller International",
-    "150",
-    [S.health],
-  ),
-  hist(
-    "CHT Children Opportunities for Learning Enhanced (CHOLEN)",
-    "2001–2002",
-    "CARE Bangladesh",
-    "250",
-    [S.education, S.child],
-  ),
-  hist("Rainbow Computer Home", "1997–2003", "HOPE'87 Austria", "300", [
-    S.education,
-  ]),
-  hist(
-    "Small Rural Credit Project",
-    "2001–2002",
-    "HOPE'87 Austria",
-    "60 households",
-    [S.livelihood],
-  ),
+const SECTOR_LIST = [
+  "Climate Change & Resilience",
+  "Indigenous Peoples' Rights",
+  "Environmental Protection & Biodiversity",
+  "Poverty Reduction & Sustainable Livelihoods",
+  "Education & Youth Empowerment",
+  "Gender Equality & Women's Empowerment",
+  "Health, Nutrition & WASH",
+  "Child & Adolescent Rights",
+  "Community Leadership & Good Governance",
+  "Peacebuilding & Social Inclusion",
 ];
 
 const PAGE_SIZE = 9;
@@ -411,7 +49,38 @@ const reveal = (delay = 0) => ({
   transition: { duration: 0.7, ease: EASE, delay },
 });
 
-/* ─── SHARED BUILDING BLOCKS (same as About / Our Work) ──── */
+function useLockBodyScroll(locked: boolean) {
+  useEffect(() => {
+    if (!locked) return;
+    const orig = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = orig;
+    };
+  }, [locked]);
+}
+
+function formatCompact(n: number) {
+  const abs = Math.abs(n);
+  const fmt = (v: number, s: string) => `${Math.round(v * 10) / 10}${s}`;
+  if (abs >= 1e9) return fmt(n / 1e9, "B");
+  if (abs >= 1e6) return fmt(n / 1e6, "M");
+  if (abs >= 1e3) return fmt(n / 1e3, "K");
+  return String(Math.round(n));
+}
+
+function formatMoney(raw: string) {
+  const symbol = raw.match(/^[^\d]+/)?.[0].trim() ?? "";
+  const n = parseInt(raw.replace(/[^\d]/g, ""), 10);
+  if (isNaN(n)) return { short: raw, full: raw };
+  return { short: `${symbol}${formatCompact(n)}`, full: raw };
+}
+
+function splitReach(raw: string) {
+  const m = raw.match(/^([\d,]+)\s*(.*)$/);
+  if (!m) return { num: raw, unit: "" };
+  return { num: m[1], unit: m[2] || "people" };
+}
 
 function ParallaxImage({
   src,
@@ -461,11 +130,15 @@ function ParallaxImage({
 function Counter({
   to,
   suffix = "",
+  prefix = "",
   duration = 2,
+  compact = false,
 }: {
   to: number;
   suffix?: string;
+  prefix?: string;
   duration?: number;
+  compact?: boolean;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
@@ -476,52 +149,35 @@ function Counter({
     const controls = animate(0, to, {
       duration,
       ease: "easeOut",
-      onUpdate: (v) => setVal(Math.round(v)),
+      onUpdate: (v) => setVal(v),
     });
     return () => controls.stop();
   }, [inView, to, duration]);
 
   return (
     <span ref={ref}>
-      {val.toLocaleString("en-US")}
+      {prefix}
+      {compact ? formatCompact(val) : Math.round(val).toLocaleString("en-US")}
       {suffix}
     </span>
   );
 }
 
-function Eyebrow({
-  children,
-  tone = "sprout",
-}: {
-  children: React.ReactNode;
-  tone?: "sprout" | "primary";
-}) {
-  const c = tone === "sprout" ? "text-sprout" : "text-primary";
-  const b = tone === "sprout" ? "bg-sprout" : "bg-primary";
-  return (
-    <p
-      className={`flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] ${c}`}
-    >
-      <span aria-hidden className={`h-2 w-2 rotate-45 ${b}`} />
-      {children}
-    </p>
-  );
-}
-
-function StatusChip({ status }: { status: Status }) {
+function StatusChip({ status }: { status: ProjectStatus }) {
   return status === "ongoing" ? (
-    <span className="inline-flex items-center gap-2 rounded-full bg-sprout px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-night">
-      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-night" />
+    <span className="inline-flex items-center gap-2 rounded-full bg-sprout px-3 py-1.5 text-[12px] font-semibold text-night">
+      <span aria-hidden className="relative flex h-2 w-2">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-night/50 motion-reduce:hidden" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-night" />
+      </span>
       Ongoing
     </span>
   ) : (
-    <span className="inline-flex items-center gap-2 rounded-full border border-night/20 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-night/70">
+    <span className="inline-flex items-center rounded-full bg-white/90 px-3 py-1.5 text-[12px] font-semibold text-night backdrop-blur">
       Completed
     </span>
   );
 }
-
-/* ─── PAGE ───────────────────────────────────────────────── */
 
 const ProjectsPage = () => {
   return (
@@ -551,8 +207,6 @@ const ProjectsPage = () => {
 };
 
 export default ProjectsPage;
-
-/* ─── 02. Overview ───────────────────────────────────────── */
 
 function OverviewSection() {
   return (
@@ -593,7 +247,6 @@ function OverviewSection() {
             </motion.div>
           </div>
 
-          {/* photo pair */}
           <div className="relative mx-auto grid w-full max-w-[560px] grid-cols-12 gap-4">
             <motion.div
               {...reveal(0.15)}
@@ -635,21 +288,103 @@ function OverviewSection() {
   );
 }
 
-/* ─── 03. Project statistics — computed from data ────────── */
+type Stat = {
+  value: number;
+  label: string;
+  prefix?: string;
+  suffix?: string;
+  compact?: boolean;
+};
 
 function StatsBand() {
-  const stats = useMemo(() => {
+  const { headline, secondary } = useMemo(() => {
+    const num = (s: string) => parseInt(s.replace(/,/g, ""), 10);
+
+    const totalRecords = PROJECTS.length;
+    const uniqueNames = new Set(PROJECTS.map((p) => p.name)).size;
     const ongoing = PROJECTS.filter((p) => p.status === "ongoing").length;
-    return [
-      { to: PROJECTS.length, suffix: "", label: "Total Projects" },
-      { to: ongoing, suffix: "", label: "Ongoing Projects" },
+    const completed = PROJECTS.filter((p) => p.status === "completed").length;
+    const endedPeriods = PROJECTS.filter(
+      (p) => p.status === "completed" && /\d{4}\s*[–-]\s*\d{4}/.test(p.period),
+    ).length;
+
+    const totalBeneficiaries = PROJECTS.reduce((sum, p) => {
+      const m = p.beneficiaries?.match(/[\d,]+/);
+      if (!m) return sum;
+      const n = num(m[0]);
+      return isNaN(n) ? sum : sum + n;
+    }, 0);
+
+    const households = PROJECTS.reduce((sum, p) => {
+      if (!p.beneficiaries || !/household/i.test(p.beneficiaries)) return sum;
+      const m = p.beneficiaries.match(/[\d,]+/);
+      return m ? sum + num(m[0]) : sum;
+    }, 0);
+
+    const villages = PROJECTS.reduce((sum, p) => {
+      const m = p.beneficiaries?.match(/([\d,]+)\s*(?:villages?|PDCs?)/i);
+      return m ? sum + num(m[1]) : sum;
+    }, 0);
+
+    const currentCommunities = new Set(
+      PROJECTS.filter((p) => p.status === "ongoing").flatMap(
+        (p) => p.communities ?? [],
+      ),
+    ).size;
+
+    const upazilas = new Set<string>();
+    PROJECTS.forEach((p) => {
+      p.coverageArea.split(/[,;]/).forEach((part) => {
+        const t = part.trim();
+        if (/^[A-Z][a-zA-Z ]+$/.test(t) && !/union|para|vill|bazar/i.test(t)) {
+          upazilas.add(t);
+        }
+      });
+    });
+
+    const donors = new Set<string>();
+    PROJECTS.forEach((p) => {
+      p.donor.split(/[,;&]| and /i).forEach((d) => {
+        const t = d.trim();
+        if (t.length > 2) donors.add(t.toLowerCase());
+      });
+    });
+
+    const bdtTotal = PROJECTS.reduce((sum, p) => {
+      if (!p.contractValue?.startsWith("৳")) return sum;
+      const m = p.contractValue.match(/[\d,]+/);
+      return m ? sum + num(m[0]) : sum;
+    }, 0);
+
+    const headline: Stat[] = [
       {
-        to: PROJECTS.length - ongoing,
-        suffix: "",
-        label: "Completed Projects",
+        value: totalBeneficiaries,
+        label: "Total reported beneficiaries",
+        suffix: "+",
+        compact: true,
       },
-      { to: 30, suffix: "+", label: "Years of Community Service" },
+      { value: ongoing, label: "Current projects" },
+      { value: completed, label: "Implemented projects" },
+      {
+        value: bdtTotal,
+        label: "Contract value (BDT)",
+        prefix: "৳",
+        compact: true,
+      },
     ];
+
+    const secondary: Stat[] = [
+      { value: totalRecords, label: "Total project records" },
+      { value: uniqueNames, label: "Unique project names" },
+      { value: endedPeriods, label: "Ended implementation periods" },
+      { value: households, label: "Households supported", compact: true },
+      { value: villages, label: "Villages and PDCs reached" },
+      { value: currentCommunities, label: "Major communities (current)" },
+      { value: upazilas.size, label: "Named upazilas covered" },
+      { value: donors.size, label: "Donors and partners" },
+    ];
+
+    return { headline, secondary };
   }, []);
 
   return (
@@ -662,38 +397,82 @@ function StatsBand() {
         alt=""
         speed={50}
         sizes="100vw"
-        className="absolute inset-0 -z-10 h-full w-full opacity-40"
+        className="absolute inset-0 -z-10 h-full w-full opacity-25"
       />
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-gradient-to-br from-night via-night/95 to-night/80"
+      />
+
       <Container className="py-20 sm:py-28">
-        <motion.div {...reveal(0)}>
-          <Eyebrow>Our Projects at a Glance</Eyebrow>
-        </motion.div>
-        <dl className="mt-10 grid gap-px overflow-hidden rounded-[24px_24px_24px_8px] border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((s, i) => (
+        <SectionHeading
+          eyebrow="Our Projects at a Glance"
+          lineOne="Three Decades of"
+          lineTwo="Community-Driven Development"
+          description="A comprehensive view of TOYMU's project portfolio, spanning three decades of community-driven development across the Chittagong Hill Tracts."
+          theme="sprout"
+          id="stats-heading"
+          animationKey="stats"
+        />
+
+        <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 lg:gap-x-10">
+          {headline.map((s, i) => (
             <motion.div
               key={s.label}
-              {...reveal(0.1 + i * 0.08)}
-              className="bg-night/60 p-7 backdrop-blur-sm sm:p-9"
+              {...reveal(0.05 + i * 0.07)}
+              className="flex min-w-0 flex-col-reverse justify-end border-t-2 border-sprout pt-5"
             >
-              <dd className="font-heading text-[clamp(2.6rem,5vw,4rem)] font-bold leading-none tracking-tight">
-                <Counter to={s.to} suffix={s.suffix} />
-              </dd>
-              <dt className="mt-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-sprout">
+              <dt className="mt-3 text-[13px] leading-snug text-white/70 sm:text-[15px]">
                 {s.label}
               </dt>
+              <dd className="font-heading text-[clamp(2.1rem,5.2vw,4.25rem)] font-bold leading-[0.95] tracking-[-0.03em] text-sprout tabular-nums">
+                <Counter
+                  to={s.value}
+                  prefix={s.prefix}
+                  suffix={s.suffix}
+                  compact={s.compact}
+                  duration={2.2}
+                />
+              </dd>
             </motion.div>
           ))}
         </dl>
+
+        <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/15 pt-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-10 lg:gap-y-10">
+          {secondary.map((s, i) => (
+            <motion.div
+              key={s.label}
+              {...reveal(0.05 + i * 0.04)}
+              className="flex min-w-0 flex-col-reverse justify-end"
+            >
+              <dt className="mt-2 text-[13px] leading-snug text-white/60 sm:text-sm">
+                {s.label}
+              </dt>
+              <dd className="font-heading text-[clamp(1.6rem,3vw,2.4rem)] font-bold leading-none tracking-tight text-white tabular-nums">
+                <Counter
+                  to={s.value}
+                  prefix={s.prefix}
+                  suffix={s.suffix}
+                  compact={s.compact}
+                />
+              </dd>
+            </motion.div>
+          ))}
+        </dl>
+
+        <p className="mt-12 max-w-[70ch] text-[12px] leading-relaxed text-white/45">
+          Some projects report households or villages instead of individuals, so
+          beneficiary figures reflect all recorded units. Contract values are
+          shown only where documented.
+        </p>
       </Container>
     </section>
   );
 }
 
-/* ─── 04 + 06 + 07. Explore: search, filters, grid, pages ── */
-
 type Filters = {
   q: string;
-  status: "all" | Status;
+  status: "all" | ProjectStatus;
   sector: string;
   location: string;
   sort: "latest" | "oldest";
@@ -753,10 +532,10 @@ function pageList(current: number, total: number): (number | "…")[] {
 function ExploreSection() {
   const [f, setF] = useState<Filters>(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<Project | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
 
-  // Support /projects?status=ongoing and /projects?status=completed
   useEffect(() => {
     const s = new URLSearchParams(window.location.search).get("status");
     if (s === "ongoing" || s === "completed") {
@@ -774,24 +553,44 @@ function ExploreSection() {
   };
 
   const sectors = useMemo(() => {
-    const present = new Set(PROJECTS.flatMap((p) => p.sectors));
-    return SECTOR_ORDER.filter((s) => present.has(s));
+    const present = new Set(PROJECTS.map((p) => p.sector));
+    return SECTOR_LIST.filter((s) => present.has(s));
   }, []);
-  const locations = useMemo(
-    () =>
-      Array.from(new Set(PROJECTS.flatMap((p) => p.locations ?? []))).sort(),
-    [],
-  );
+
+  const locations = useMemo(() => {
+    const all: string[] = [];
+    PROJECTS.forEach((p) => {
+      p.coverageArea.split(/[,;]/).forEach((part) => {
+        const t = part.trim();
+        if (
+          t &&
+          t.length < 30 &&
+          /^[A-Z]/.test(t) &&
+          !/union|para|vill|bazar|upazila/i.test(t)
+        ) {
+          all.push(t);
+        }
+      });
+    });
+    return Array.from(new Set(all)).sort();
+  }, []);
 
   const results = useMemo(() => {
     const q = f.q.trim().toLowerCase();
     const list = PROJECTS.filter((p) => {
       if (f.status !== "all" && p.status !== f.status) return false;
-      if (f.sector !== "all" && !p.sectors.includes(f.sector)) return false;
-      if (f.location !== "all" && !(p.locations ?? []).includes(f.location))
+      if (f.sector !== "all" && p.sector !== f.sector) return false;
+      if (f.location !== "all" && !p.coverageArea.includes(f.location))
         return false;
       if (q) {
-        const hay = [p.title, p.acronym, p.donor, p.short, ...p.sectors]
+        const hay = [
+          p.name,
+          p.donor,
+          p.activities,
+          p.coverageArea,
+          p.sector,
+          p.communities?.join(" "),
+        ]
           .filter(Boolean)
           .join(" ")
           .toLowerCase();
@@ -799,7 +598,6 @@ function ExploreSection() {
       }
       return true;
     });
-    // Unknown start year (ongoing) is treated as the newest.
     const key = (p: Project) => p.start ?? 9999;
     return list.sort((a, b) =>
       f.sort === "latest" ? key(b) - key(a) : key(a) - key(b),
@@ -822,7 +620,6 @@ function ExploreSection() {
     f.location !== "all" ||
     f.sort !== "latest";
 
-  // scroll back to the results when the page changes
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
@@ -847,7 +644,6 @@ function ExploreSection() {
           animationKey="explore"
         />
 
-        {/* Filter panel */}
         <motion.div
           {...reveal(0.15)}
           className="mt-10 rounded-[28px_28px_28px_10px] border border-night/10 bg-mist p-5 sm:p-7"
@@ -861,13 +657,12 @@ function ExploreSection() {
               type="search"
               value={f.q}
               onChange={(e) => set("q", e.target.value)}
-              placeholder="Search projects..."
+              placeholder="Search by name, donor, sector or activity..."
               aria-label="Search projects"
               className="w-full rounded-full border border-night/15 bg-white py-4 pl-12 pr-5 text-[15px] text-night outline-none transition-colors placeholder:text-night/40 focus:border-primary"
             />
           </div>
 
-          {/* status segmented control */}
           <div
             role="group"
             aria-label="Project status"
@@ -953,7 +748,6 @@ function ExploreSection() {
           </div>
         </motion.div>
 
-        {/* Results */}
         <div ref={topRef} className="mt-10 scroll-mt-28">
           <AnimatePresence mode="wait">
             {visible.length === 0 ? (
@@ -991,14 +785,13 @@ function ExploreSection() {
                 className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
               >
                 {visible.map((p) => (
-                  <ProjectCard key={p.slug} p={p} />
+                  <ProjectCard key={p.id} p={p} onOpen={() => setSelected(p)} />
                 ))}
               </motion.ul>
             )}
           </AnimatePresence>
         </div>
 
-        {/* Pagination */}
         {totalPages > 1 && (
           <nav
             aria-label="Project pages"
@@ -1052,94 +845,337 @@ function ExploreSection() {
           </nav>
         )}
       </Container>
+
+      <ProjectModal project={selected} onClose={() => setSelected(null)} />
     </Section>
   );
 }
 
-/* ─── Project card (image for ongoing, typographic for older) ─ */
+function ProjectCard({ p, onOpen }: { p: Project; onOpen: () => void }) {
+  const reach = p.beneficiaries ? splitReach(p.beneficiaries) : null;
+  const money = p.contractValue ? formatMoney(p.contractValue) : null;
 
-function ProjectCard({ p }: { p: Project }) {
   return (
     <li className="group">
-      <a
-        href={`/projects/${p.slug}`}
-        className="flex h-full flex-col overflow-hidden rounded-[24px_24px_24px_8px] border border-night/10 bg-white transition-colors duration-300 hover:border-primary/50"
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`View details: ${p.name}`}
+        className="flex h-full w-full flex-col overflow-hidden rounded-[24px_24px_24px_8px] bg-white text-left ring-1 ring-night/10 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(6,43,26,0.35)] hover:ring-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:hover:translate-y-0"
       >
-        {/* header: photo when available, otherwise a typographic period block */}
-        {p.img ? (
-          <div className="relative aspect-[16/10] overflow-hidden">
+        <div className="relative aspect-[16/10] overflow-hidden bg-night">
+          {p.image ? (
             <Image
-              src={p.img}
+              src={p.image}
               alt=""
               fill
               sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-              className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-110"
+              className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105 motion-reduce:transition-none"
             />
-          </div>
-        ) : (
-          <div className="flex aspect-[16/10] flex-col justify-between bg-night p-6 text-white">
-            <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-sprout">
-              <span aria-hidden className="h-1.5 w-1.5 rotate-45 bg-sprout" />
-              {p.sectors[0]}
-            </span>
-            <span className="font-heading text-[clamp(1.8rem,3.2vw,2.5rem)] font-bold leading-none tracking-[-0.03em] text-white/90 transition-colors duration-300 group-hover:text-sprout">
-              {p.period}
-            </span>
-          </div>
-        )}
+          ) : (
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-gradient-to-br from-night via-night to-primary/60"
+            />
+          )}
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-gradient-to-t from-night/80 via-night/10 to-night/30"
+          />
 
-        <div className="flex flex-1 flex-col p-6">
-          <div className="flex items-center justify-between gap-3">
+          <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
             <StatusChip status={p.status} />
-            {p.acronym && (
-              <span className="text-[10px] font-bold tracking-[0.18em] text-primary">
-                {p.acronym}
+            {!p.image && p.start && (
+              <span className="font-heading text-4xl font-bold leading-none tracking-tight text-white/25">
+                {p.start}
               </span>
             )}
           </div>
 
-          <h3 className="mt-4 font-heading text-[17px] font-bold leading-snug text-night [text-wrap:balance]">
-            {p.title}
+          <p className="absolute inset-x-0 bottom-0 p-4 text-[13px] font-medium leading-snug text-white/90">
+            {p.sector}
+          </p>
+        </div>
+
+        <div className="flex flex-1 flex-col p-5 sm:p-6">
+          <p className="text-[13px] font-medium text-primary">{p.period}</p>
+
+          <h3 className="mt-2 line-clamp-3 font-heading text-[17px] font-bold leading-snug text-night [text-wrap:balance]">
+            {p.name}
           </h3>
 
-          <dl className="mt-4 space-y-2 border-t border-night/10 pt-4 text-[12.5px] leading-snug">
-            <div className="flex gap-3">
-              <dt className="w-[78px] shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
-                Donor
-              </dt>
-              <dd className="text-body/85">{p.donor}</dd>
-            </div>
-            <div className="flex gap-3">
-              <dt className="w-[78px] shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
-                Reach
-              </dt>
-              <dd className="text-body/85">{p.beneficiaries}</dd>
-            </div>
-            {p.img && (
-              <div className="flex gap-3">
-                <dt className="w-[78px] shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
-                  Where
-                </dt>
-                <dd className="flex items-start gap-1.5 text-body/85">
-                  <FiMapPin
-                    aria-hidden
-                    className="mt-0.5 shrink-0 text-primary"
-                  />
-                  {p.locationText}
-                </dd>
-              </div>
-            )}
-          </dl>
+          <p className="mt-3 flex items-start gap-1.5 text-[13px] leading-snug text-body/80">
+            <FiMapPin aria-hidden className="mt-0.5 shrink-0 text-primary" />
+            <span className="line-clamp-2">{p.coverageArea}</span>
+          </p>
+          <p className="mt-1.5 line-clamp-1 text-[13px] text-body/60">
+            Funded by {p.donor}
+          </p>
 
-          <span className="mt-auto inline-flex items-center gap-2 pt-6 text-[12px] font-semibold uppercase tracking-[0.14em] text-primary">
-            View Details
-            <FiArrowUpRight
-              aria-hidden
-              className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
-          </span>
+          <div className="mt-auto pt-5">
+            <div className="flex items-end justify-between gap-4 border-t border-night/10 pt-4">
+              <div className="flex min-w-0 flex-wrap gap-x-7 gap-y-2">
+                {reach && (
+                  <div className="min-w-0">
+                    <p className="font-heading text-xl font-bold leading-none text-night tabular-nums">
+                      {reach.num}
+                    </p>
+                    <p className="mt-1 text-[12px] text-body/60">
+                      {reach.unit}
+                    </p>
+                  </div>
+                )}
+                {money && (
+                  <div className="min-w-0">
+                    <p className="font-heading text-xl font-bold leading-none text-night tabular-nums">
+                      {money.short}
+                    </p>
+                    <p className="mt-1 text-[12px] text-body/60">
+                      contract value
+                    </p>
+                  </div>
+                )}
+                {!reach && !money && (
+                  <p className="text-[13px] font-semibold text-primary">
+                    View details
+                  </p>
+                )}
+              </div>
+
+              <span
+                aria-hidden
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-mist text-night transition-colors duration-300 group-hover:bg-night group-hover:text-sprout"
+              >
+                <FiArrowUpRight />
+              </span>
+            </div>
+          </div>
         </div>
-      </a>
+      </button>
     </li>
+  );
+}
+
+function ProjectModal({
+  project,
+  onClose,
+}: {
+  project: Project | null;
+  onClose: () => void;
+}) {
+  const open = !!project;
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useLockBodyScroll(open);
+
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  const reach = project?.beneficiaries
+    ? splitReach(project.beneficiaries)
+    : null;
+  const money = project?.contractValue
+    ? formatMoney(project.contractValue)
+    : null;
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {open && project && (
+        <motion.div
+          key="modal"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          className="fixed inset-0 z-[100] flex items-end justify-center bg-night/75 backdrop-blur-sm sm:items-center sm:p-6"
+          onClick={onClose}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={`project-modal-title-${project.id}`}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 48 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 48 }}
+            transition={{ duration: 0.35, ease: EASE }}
+            className="relative flex max-h-[94dvh] w-full max-w-[880px] flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl sm:max-h-[88dvh] sm:rounded-[28px_28px_28px_10px]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close project details"
+              className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/95 text-night shadow-md transition-colors hover:bg-night hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sprout"
+            >
+              <FiX aria-hidden size={18} />
+            </button>
+
+            <div className="relative h-[170px] shrink-0 overflow-hidden bg-night sm:h-[230px]">
+              {project.image ? (
+                <Image
+                  src={project.image}
+                  alt=""
+                  fill
+                  sizes="(min-width: 880px) 880px, 100vw"
+                  className="object-cover"
+                />
+              ) : (
+                <div
+                  aria-hidden
+                  className="absolute inset-0 bg-gradient-to-br from-night via-night to-primary/60"
+                />
+              )}
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/35 to-night/10"
+              />
+              <div className="absolute inset-x-0 bottom-0 p-5 pr-16 sm:p-8 sm:pr-20">
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusChip status={project.status} />
+                  <span className="rounded-full bg-white/15 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur">
+                    {project.sector}
+                  </span>
+                </div>
+                <h2
+                  id={`project-modal-title-${project.id}`}
+                  className="mt-3 font-heading text-[clamp(1.15rem,2.4vw,1.7rem)] font-bold leading-[1.2] tracking-[-0.02em] text-white [text-wrap:balance]"
+                >
+                  {project.name}
+                </h2>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto overscroll-contain">
+              <dl className="grid grid-cols-1 gap-px border-b border-night/10 bg-night/10 sm:grid-cols-3">
+                <div className="bg-mist p-5 sm:p-6">
+                  <dt className="text-[13px] text-body/65">Period</dt>
+                  <dd className="mt-1.5 font-heading text-[17px] font-bold leading-snug text-night">
+                    {project.period}
+                  </dd>
+                </div>
+                <div className="bg-mist p-5 sm:p-6">
+                  <dt className="text-[13px] text-body/65">Reach</dt>
+                  <dd className="mt-1.5">
+                    {reach ? (
+                      <>
+                        <span className="font-heading text-2xl font-bold leading-none text-night tabular-nums">
+                          {reach.num}
+                        </span>
+                        <span className="ml-1.5 text-[13px] text-body/70">
+                          {reach.unit}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-[14px] text-body/60">
+                        Not reported
+                      </span>
+                    )}
+                  </dd>
+                </div>
+                <div className="bg-mist p-5 sm:p-6">
+                  <dt className="text-[13px] text-body/65">Contract value</dt>
+                  <dd className="mt-1.5">
+                    {money ? (
+                      <>
+                        <span className="block font-heading text-2xl font-bold leading-none text-night tabular-nums">
+                          {money.short}
+                        </span>
+                        <span className="mt-1.5 block text-[12px] text-body/55 tabular-nums">
+                          {money.full}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-[14px] text-body/60">
+                        Not documented
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="divide-y divide-night/10 px-5 sm:px-8">
+                <ModalRow label="Donor and partners">{project.donor}</ModalRow>
+                <ModalRow label="Where we work">
+                  <span className="flex items-start gap-1.5">
+                    <FiMapPin
+                      aria-hidden
+                      className="mt-1 shrink-0 text-primary"
+                    />
+                    {project.coverageArea}
+                  </span>
+                </ModalRow>
+                {project.communities && project.communities.length > 0 && (
+                  <ModalRow label="Communities">
+                    <ul className="flex flex-wrap gap-2">
+                      {project.communities.map((c) => (
+                        <li
+                          key={c}
+                          className="rounded-full bg-leaf px-3 py-1 text-[13px] font-medium text-night"
+                        >
+                          {c}
+                        </li>
+                      ))}
+                    </ul>
+                  </ModalRow>
+                )}
+                <ModalRow label="Major activities">
+                  {project.activities}
+                </ModalRow>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-night/10 bg-white px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-8">
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex h-11 items-center justify-center rounded-full border border-night/20 px-6 text-[13px] font-semibold text-night transition-colors hover:bg-night hover:text-white"
+              >
+                Close
+              </button>
+              <Link
+                href="/contact"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-[13px] font-semibold text-white transition-colors hover:bg-night"
+              >
+                Partner with us on projects like this
+                <FiArrowUpRight aria-hidden />
+              </Link>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
+}
+
+function ModalRow({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-1.5 py-5 sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-6">
+      <p className="text-[13px] font-semibold text-primary">{label}</p>
+      <div className="text-[14.5px] leading-relaxed text-night/90">
+        {children}
+      </div>
+    </div>
   );
 }

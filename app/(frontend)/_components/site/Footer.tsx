@@ -48,11 +48,11 @@ const LINK_GROUPS = [
   {
     title: "Get Involved",
     links: [
-      { label: "Partner With Us", href: "/partners" },
+      { label: "Partner With Us", href: "/about-us" },
       { label: "Donate", href: "/donate" },
-      { label: "Volunteer", href: "/volunteer" },
+      { label: "Volunteer", href: "/contact-us" },
       { label: "Newsletter", href: "/newsletter" },
-      { label: "Contact Us", href: "/contact" },
+      { label: "Contact Us", href: "/contact-us" },
     ],
   },
 ];

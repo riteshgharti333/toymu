@@ -12,19 +12,13 @@ import {
 import {
   FiArrowLeft,
   FiArrowRight,
-  FiBarChart2,
-  FiBookOpen,
-  FiBookmark,
   FiCalendar,
-  FiCheckSquare,
   FiChevronDown,
   FiDownload,
   FiEye,
   FiFile,
-  FiFileText,
   FiGlobe,
   FiSearch,
-  FiTrendingUp,
   FiX,
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
@@ -35,36 +29,16 @@ import { PageBanner } from "../../_components/ui/PageBanner";
 import { SectionHeading } from "../../_components/ui/SectionHeading";
 import { fadeUp, EASE } from "@/lib/motion";
 
-/* ──────────────────────────────────────────────────────────
-   IMAGES — replace with real TOYMU photography
-   ────────────────────────────────────────────────────────── */
 const u = (id: string, w = 1600) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 
 const IMG = {
   education: u("photo-1497486751825-1233686d5d80"),
-  together: u("photo-1542810634-71277d95dcbb"),
-  hands: u("photo-1593113598332-cd288d649433"),
   volunteers: u("photo-1559027615-cd4628902d4a"),
   field: u("photo-1500382017468-9049fed747ef"),
 };
 
-/* ─── DATA ───────────────────────────────────────────────────
-   In production this comes from the admin CMS. Only "published"
-   records are shown.
-
-   CMS fields: title, description, category, file (required),
-   cover (optional), date (optional), language, related project
-   (optional), size + format (auto-calculated from the file),
-   status (draft / published).
-
-   ⚠ The Organization's Profile is the ONLY document available and
-     must be published after client approval.
-   ⚠ `file` below is a PLACEHOLDER path — upload the approved
-     document and replace it before publishing.
-   ⚠ Publication date and file size were not provided, so they are
-     left out and the UI hides them.
-   ────────────────────────────────────────────────────────── */
+/* ─── TYPES ─────────────────────────────────────────────── */
 
 type Category =
   | "Organizational Documents"
@@ -74,86 +48,101 @@ type Category =
   | "Surveys & Assessments"
   | "Case Studies";
 
+type DocumentFile = {
+  id: string;
+  label: string;
+  file: string;
+  format?: string;
+  sizeBytes?: number;
+  language?: "English" | "Bangla";
+  isPrimary?: boolean;
+};
+
 type Publication = {
   id: string;
+  slug: string;
   title: string;
   description: string;
   category: Category;
-  language: "English" | "Bangla";
-  file: string;
   status: "draft" | "published";
-  cover?: string;
-  /** ISO date (YYYY-MM-DD), optional */
   date?: string;
-  /** Bytes, optional (auto-calculated by the CMS) */
-  sizeBytes?: number;
+  cover?: string;
+  tags?: string[];
+  documents: DocumentFile[];
+  relatedProject?: string;
 };
 
 const CATEGORIES: {
   name: Category;
-  icon: IconType;
   description: string;
 }[] = [
   {
     name: "Organizational Documents",
-    icon: FiFileText,
     description:
       "Documents providing information about TOYMU's history, objectives, governance and development activities.",
   },
   {
     name: "Progress Reports",
-    icon: FiTrendingUp,
     description:
       "Reports documenting project activities, implementation progress, outputs and achievements.",
   },
   {
     name: "Evaluation Reports",
-    icon: FiCheckSquare,
     description:
       "Internal and external evaluations assessing programme relevance, effectiveness, efficiency, impact and sustainability.",
   },
   {
     name: "Research & Studies",
-    icon: FiBookOpen,
     description:
       "Thematic research and specific studies supporting evidence-based programme decisions.",
   },
   {
     name: "Surveys & Assessments",
-    icon: FiBarChart2,
     description:
       "Baseline surveys, endline surveys and community needs assessments.",
   },
   {
     name: "Case Studies",
-    icon: FiBookmark,
     description:
       "Documentation of community experiences, project interventions and development outcomes.",
   },
 ];
 
+/* ─── DATA — replace this array with CMS output ─────────── */
+
 const PUBLICATIONS: Publication[] = [
   {
     id: "toymu-organization-profile",
+    slug: "toymu-organization-profile",
     title: "TOYMU Organization's Profile",
     description:
       "A comprehensive overview of TOYMU's organizational background, vision, mission, objectives, core values, governance structure, operational areas, policies, community coverage and development projects.",
     category: "Organizational Documents",
-    language: "English",
-    file: "/documents/toymu-organization-profile.pdf", // TODO: replace with the approved file
     status: "published",
+    tags: ["Profile", "Governance", "Overview"],
+    documents: [
+      {
+        id: "profile-pdf",
+        label: "Full Profile",
+        file: "/documents/toymu-organization-profile.pdf",
+        format: "PDF",
+        language: "English",
+        isPrimary: true,
+      },
+    ],
   },
 ];
 
 const PAGE_SIZE = 9;
 
-/* ─── helpers ────────────────────────────────────────────── */
+/* ─── HELPERS ───────────────────────────────────────────── */
 
-const fileFormat = (file: string) =>
+const detectFormat = (file: string) =>
   (file.split("?")[0].split(".").pop() ?? "").toUpperCase();
 
-const fileSize = (bytes?: number) => {
+const formatSize = (bytes?: number) => {
   if (!bytes) return undefined;
+  if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
@@ -175,7 +164,7 @@ const reveal = (delay = 0) => ({
   transition: { duration: 0.7, ease: EASE, delay },
 });
 
-/* ─── SHARED BUILDING BLOCKS (same as other pages) ───────── */
+/* ─── SHARED BUILDING BLOCKS ────────────────────────────── */
 
 function ParallaxImage({
   src,
@@ -259,7 +248,6 @@ function SelectBox({
       <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
         {label}
       </span>
-      {/* text-base (16px) on phones prevents iOS Safari zoom on focus */}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -287,12 +275,221 @@ function pageList(current: number, total: number): (number | "…")[] {
   return out;
 }
 
-/* ─── PAGE ───────────────────────────────────────────────── */
+/* ─── COVER ─────────────────────────────────────────────── */
+
+function Cover({ p, className = "" }: { p: Publication; className?: string }) {
+  const primary = p.documents.find((d) => d.isPrimary) ?? p.documents[0];
+
+  if (p.cover) {
+    return (
+      <div className={`relative overflow-hidden ${className}`}>
+        <Image
+          src={p.cover}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+          className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      aria-hidden
+      className={`relative flex flex-col justify-between overflow-hidden bg-night p-5 text-white sm:p-6 ${className}`}
+    >
+      <div className="relative">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sprout">
+          {p.category}
+        </span>
+      </div>
+
+      <div className="relative">
+        <span className="block max-w-[20ch] font-heading text-[clamp(1.05rem,1.8vw,1.4rem)] font-bold leading-[1.15] tracking-[-0.02em] text-white">
+          {p.title}
+        </span>
+        {primary && (
+          <span className="mt-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50">
+            <FiFile aria-hidden />
+            {primary.format ?? detectFormat(primary.file)}
+            {p.documents.length > 1 && ` + ${p.documents.length - 1} more`}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─── META CHIPS ────────────────────────────────────────── */
+
+function MetaChips({ p }: { p: Publication }) {
+  const totalFiles = p.documents.length;
+  const items = [
+    prettyDate(p.date) && {
+      icon: FiCalendar,
+      text: prettyDate(p.date) as string,
+    },
+    {
+      icon: FiFile,
+      text: totalFiles === 1 ? "1 document" : `${totalFiles} documents`,
+    },
+    p.documents.some((d) => d.language) && {
+      icon: FiGlobe,
+      text: Array.from(
+        new Set(p.documents.map((d) => d.language).filter(Boolean)),
+      ).join(" · "),
+    },
+  ].filter(Boolean) as { icon: IconType; text: string }[];
+
+  return (
+    <ul role="list" className="flex flex-wrap gap-2">
+      {items.map(({ icon: Icon, text }, i) => (
+        <li
+          key={`${text}-${i}`}
+          className="inline-flex items-center gap-1.5 rounded-full bg-mist px-3 py-1.5 text-[11px] font-semibold text-night/80"
+        >
+          <Icon aria-hidden className="text-primary" />
+          {text}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ─── DOCUMENT LIST ─────────────────────────────────────── */
+
+function DocumentList({
+  documents,
+  compact = false,
+}: {
+  documents: DocumentFile[];
+  compact?: boolean;
+}) {
+  if (documents.length === 0) return null;
+
+  return (
+    <ul role="list" className="divide-y divide-night/10">
+      {documents.map((d) => {
+        const format = d.format ?? detectFormat(d.file);
+        const size = formatSize(d.sizeBytes);
+        return (
+          <li
+            key={d.id}
+            className={`flex items-center gap-3 ${compact ? "py-2.5" : "py-3"}`}
+          >
+            <span
+              aria-hidden
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-night text-[10px] font-bold tracking-wider text-sprout"
+            >
+              {format || "FILE"}
+            </span>
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-semibold text-night">
+                {d.label}
+              </p>
+              <p className="mt-0.5 text-[11px] text-body/60">
+                {[format, size, d.language].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1">
+              <a
+                href={d.file}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`View ${d.label}`}
+                className="grid h-9 w-9 place-items-center rounded-full text-night/70 transition-colors hover:bg-mist hover:text-night"
+              >
+                <FiEye aria-hidden />
+              </a>
+              <a
+                href={d.file}
+                download
+                aria-label={`Download ${d.label}`}
+                className="grid h-9 w-9 place-items-center rounded-full text-night/70 transition-colors hover:bg-mist hover:text-night"
+              >
+                <FiDownload aria-hidden />
+              </a>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/* ─── PUBLICATION CARD ──────────────────────────────────── */
+
+function PublicationCard({ p }: { p: Publication }) {
+  return (
+    <article className="group flex h-full flex-col overflow-hidden rounded-[24px_24px_24px_8px] border border-night/10 bg-white transition-colors duration-300 hover:border-primary/50">
+      <Cover p={p} className="aspect-[16/10]" />
+
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+          {p.category}
+        </span>
+
+        <h3 className="mt-2 font-heading text-lg font-bold leading-snug text-night [text-wrap:balance]">
+          {p.title}
+        </h3>
+
+        <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-body/85">
+          {p.description}
+        </p>
+
+        <div className="mt-3">
+          <MetaChips p={p} />
+        </div>
+
+        <div className="mt-4 border-t border-night/10 pt-4">
+          <DocumentList documents={p.documents} compact />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ─── FEATURED (single result) ──────────────────────────── */
+
+function FeaturedPublication({ p }: { p: Publication }) {
+  return (
+    <article className="group grid overflow-hidden rounded-[24px_24px_24px_8px] border border-night/10 bg-white sm:rounded-[32px_32px_32px_12px] lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
+      <Cover
+        p={p}
+        className="min-h-[220px] sm:min-h-[280px] lg:min-h-[380px]"
+      />
+      <div className="p-6 sm:p-10 lg:p-12">
+        <span className="inline-flex rounded-full border border-night/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+          {p.category}
+        </span>
+        <h3 className="mt-4 font-heading text-[clamp(1.4rem,3vw,2.2rem)] font-bold leading-[1.15] tracking-[-0.025em] text-night [text-wrap:balance]">
+          {p.title}
+        </h3>
+        <p className="mt-4 max-w-[58ch] text-[15px] leading-[1.8] text-body/90">
+          {p.description}
+        </p>
+        <div className="mt-5">
+          <MetaChips p={p} />
+        </div>
+        <div className="mt-6 border-t border-night/10 pt-5">
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+            {p.documents.length === 1 ? "Document" : "Documents"}
+          </p>
+          <DocumentList documents={p.documents} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ─── PAGE ──────────────────────────────────────────────── */
 
 type CategoryFilter = "all" | Category;
 
 const PublicationsPage = () => {
-  // lifted so the category tiles can drive the listing filter
   const [category, setCategory] = useState<CategoryFilter>("all");
 
   const pickCategory = (c: CategoryFilter) => {
@@ -337,7 +534,7 @@ const PublicationsPage = () => {
 
 export default PublicationsPage;
 
-/* ─── 02. Overview ───────────────────────────────────────── */
+/* ─── Overview ──────────────────────────────────────────── */
 
 function OverviewSection() {
   const paragraphs = [
@@ -395,7 +592,7 @@ function OverviewSection() {
   );
 }
 
-/* ─── 03. Categories (tiles also act as a quick filter) ──── */
+/* ─── Categories ────────────────────────────────────────── */
 
 function CategoriesSection({
   active,
@@ -427,7 +624,6 @@ function CategoriesSection({
         >
           {CATEGORIES.map((c, i) => {
             const on = active === c.name;
-            const Icon = c.icon;
             return (
               <motion.li key={c.name} {...reveal(0.05 + (i % 3) * 0.07)}>
                 <button
@@ -440,25 +636,16 @@ function CategoriesSection({
                       : "border-white/15 bg-white/[0.03] hover:border-sprout/50 hover:bg-white/[0.06]"
                   }`}
                 >
-                  <div className="flex items-start justify-between">
-                    <span
-                      className={`flex h-12 w-12 items-center justify-center rounded-full border text-xl transition-colors duration-300 ${
-                        on
-                          ? "border-sprout bg-sprout text-night"
-                          : "border-white/25 text-sprout group-hover:border-sprout"
-                      }`}
-                    >
-                      <Icon aria-hidden />
-                    </span>
+                  <div className="flex items-start justify-end">
                     <FiArrowRight
                       aria-hidden
-                      className="text-xl text-white/40 transition-all duration-300 group-hover:translate-x-1 group-hover:text-sprout"
+                      className="text-lg text-white/40 transition-all duration-300 group-hover:translate-x-1 group-hover:text-sprout"
                     />
                   </div>
-                  <h3 className="mt-5 font-heading text-lg font-bold leading-snug sm:text-xl">
+                  <h3 className="mt-2 font-heading text-base font-bold leading-snug sm:text-lg">
                     {c.name}
                   </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-white/70">
+                  <p className="mt-2 text-[13px] leading-relaxed text-white/70">
                     {c.description}
                   </p>
                 </button>
@@ -471,7 +658,7 @@ function CategoriesSection({
   );
 }
 
-/* ─── 04 + 05 + 06. Search & filters, listing, pagination ── */
+/* ─── Listing ───────────────────────────────────────────── */
 
 function ListingSection({
   category,
@@ -502,7 +689,6 @@ function ListingSection({
     [published],
   );
 
-  // reset to page 1 whenever any filter changes (including the tiles above)
   useEffect(() => setPage(1), [q, year, sort, category]);
 
   const results = useMemo(() => {
@@ -511,12 +697,17 @@ function ListingSection({
       if (category !== "all" && p.category !== category) return false;
       if (year !== "all" && String(yearOf(p.date)) !== year) return false;
       if (!term) return true;
-      return [p.title, p.description, p.category]
+      const hay = [
+        p.title,
+        p.description,
+        p.category,
+        ...(p.tags ?? []),
+        ...p.documents.map((d) => d.label),
+      ]
         .join(" ")
-        .toLowerCase()
-        .includes(term);
+        .toLowerCase();
+      return hay.includes(term);
     });
-    // undated documents sort last
     const t = (p: Publication) => (p.date ? new Date(p.date).getTime() : 0);
     return list.sort((a, b) => (sort === "latest" ? t(b) - t(a) : t(a) - t(b)));
   }, [published, q, year, sort, category]);
@@ -546,7 +737,6 @@ function ListingSection({
       return;
     }
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    // only when the user changes page
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [safePage]);
 
@@ -559,7 +749,6 @@ function ListingSection({
       className="relative scroll-mt-24 bg-mist py-14 sm:py-20 lg:py-28"
     >
       <Container>
-        {/* Search & filters */}
         {!nothingPublished && (
           <motion.div
             {...reveal(0.05)}
@@ -574,7 +763,7 @@ function ListingSection({
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Search reports and publications..."
+                placeholder="Search by title, tag or document name..."
                 aria-label="Search reports and publications"
                 className="min-h-12 w-full rounded-full border border-night/15 bg-mist py-3.5 pl-12 pr-5 text-base text-night outline-none transition-colors placeholder:text-night/40 focus:border-primary sm:text-[15px]"
               />
@@ -598,7 +787,6 @@ function ListingSection({
                 ))}
               </SelectBox>
 
-              {/* only appears once publications have dates */}
               {years.length > 0 && (
                 <SelectBox
                   label="Publication year"
@@ -651,7 +839,6 @@ function ListingSection({
           </motion.div>
         )}
 
-        {/* Results */}
         <div
           ref={topRef}
           className={`scroll-mt-28 ${nothingPublished ? "" : "mt-8 sm:mt-10"}`}
@@ -700,7 +887,6 @@ function ListingSection({
           </AnimatePresence>
         </div>
 
-        {/* Pagination: only when more than one page */}
         {paginated && (
           <nav
             aria-label="Publication pages"
@@ -799,152 +985,7 @@ function EmptyState({
   );
 }
 
-/* ─── Publication cover (image, or a typographic "book") ─── */
-
-function Cover({ p, className = "" }: { p: Publication; className?: string }) {
-  const Icon =
-    CATEGORIES.find((c) => c.name === p.category)?.icon ?? FiFileText;
-
-  if (p.cover) {
-    return (
-      <div className={`relative overflow-hidden ${className}`}>
-        <Image
-          src={p.cover}
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-          className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105"
-        />
-      </div>
-    );
-  }
-
-  return (
-    <div
-      aria-hidden
-      className={`relative flex overflow-hidden bg-night text-white ${className}`}
-    >
-      {/* spine */}
-      <span className="w-3 shrink-0 bg-primary sm:w-4" />
-      <div className="relative flex flex-1 flex-col justify-between p-5 sm:p-7">
-        <Icon className="text-2xl text-sprout" />
-        <span className="max-w-[16ch] font-heading text-[clamp(1.1rem,2.2vw,1.6rem)] font-bold leading-[1.15] tracking-[-0.02em] text-white/90">
-          {p.title}
-        </span>
-        <Icon className="absolute -bottom-6 -right-4 text-[120px] text-white/[0.07] transition-transform duration-500 group-hover:scale-110 sm:text-[150px]" />
-      </div>
-    </div>
-  );
-}
-
-function MetaChips({ p }: { p: Publication }) {
-  const items = [
-    prettyDate(p.date) && {
-      icon: FiCalendar,
-      text: prettyDate(p.date) as string,
-    },
-    { icon: FiGlobe, text: p.language },
-    fileFormat(p.file) && { icon: FiFile, text: fileFormat(p.file) },
-    fileSize(p.sizeBytes) && {
-      icon: FiFile,
-      text: fileSize(p.sizeBytes) as string,
-    },
-  ].filter(Boolean) as { icon: IconType; text: string }[];
-
-  return (
-    <ul role="list" className="flex flex-wrap gap-2">
-      {items.map(({ icon: Icon, text }, i) => (
-        <li
-          key={`${text}-${i}`}
-          className="inline-flex items-center gap-1.5 rounded-full bg-mist px-3 py-1.5 text-[11px] font-semibold text-night/80"
-        >
-          <Icon aria-hidden className="text-primary" />
-          {text}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Actions({ p }: { p: Publication }) {
-  return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-      <a
-        href={p.file}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-night px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-primary"
-      >
-        <FiEye aria-hidden />
-        View Document
-      </a>
-      <a
-        href={p.file}
-        download
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-night/20 px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-night transition-colors hover:border-night"
-      >
-        <FiDownload aria-hidden />
-        Download Document
-      </a>
-    </div>
-  );
-}
-
-function PublicationCard({ p }: { p: Publication }) {
-  return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[24px_24px_24px_8px] border border-night/10 bg-white transition-colors duration-300 hover:border-primary/50">
-      <Cover p={p} className="aspect-[16/10]" />
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
-          {p.category}
-        </span>
-        <h3 className="mt-2 font-heading text-lg font-bold leading-snug text-night [text-wrap:balance]">
-          {p.title}
-        </h3>
-        <p className="mt-2 line-clamp-3 text-[14px] leading-relaxed text-body/85">
-          {p.description}
-        </p>
-        <div className="mt-4">
-          <MetaChips p={p} />
-        </div>
-        <div className="mt-auto pt-5">
-          <Actions p={p} />
-        </div>
-      </div>
-    </article>
-  );
-}
-
-/* Used when exactly one publication is showing, so the layout never looks empty */
-function FeaturedPublication({ p }: { p: Publication }) {
-  return (
-    <article className="group grid overflow-hidden rounded-[24px_24px_24px_8px] border border-night/10 bg-white sm:rounded-[32px_32px_32px_12px] lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
-      <Cover
-        p={p}
-        className="min-h-[240px] sm:min-h-[320px] lg:min-h-[400px]"
-      />
-      <div className="p-6 sm:p-10 lg:p-12">
-        <span className="inline-flex rounded-full border border-night/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
-          {p.category}
-        </span>
-        <h3 className="mt-4 font-heading text-[clamp(1.5rem,3.4vw,2.4rem)] font-bold leading-[1.1] tracking-[-0.025em] text-night [text-wrap:balance]">
-          {p.title}
-        </h3>
-        <p className="mt-4 max-w-[58ch] text-[15px] leading-[1.8] text-body/90 sm:text-base">
-          {p.description}
-        </p>
-        <div className="mt-6">
-          <MetaChips p={p} />
-        </div>
-        <div className="mt-7">
-          <Actions p={p} />
-        </div>
-      </div>
-    </article>
-  );
-}
-
-/* ─── 07. Contact ────────────────────────────────────────── */
+/* ─── Inquiry ───────────────────────────────────────────── */
 
 function InquirySection() {
   return (
